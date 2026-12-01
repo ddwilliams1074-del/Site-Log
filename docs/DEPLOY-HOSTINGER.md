@@ -1,18 +1,18 @@
 # Put Site Log on Hostinger
 
-This takes about 15 minutes. You need a Hostinger web hosting plan that runs PHP (any Premium, Business or Cloud plan does), and a domain on it.
+This takes about 15 minutes. You need a Hostinger web hosting plan that runs PHP (any Premium, Business or Cloud plan does), and a domain on it. Site Log goes on **pantrio.ca**.
 
-The plan below runs the app at its own subdomain, for example `https://sitelog.yourdomain.com`.
+The plan below runs the app at its own subdomain, at `https://sitelog.pantrio.ca`.
 
 ## 1. Create the subdomain
 
-1. In **hPanel**, open **Websites**, then **Manage** on your domain.
+1. In **hPanel**, open **Websites**, then **Manage** on **pantrio.ca**.
 2. Go to **Domains → Subdomains**.
 3. Create the subdomain `sitelog`. Turn on **Custom folder for subdomain** and name the folder `sitelog`. Its files will live in `public_html/sitelog`.
 
 ## 2. Turn on SSL
 
-Go to **Security → SSL**. Install the free SSL certificate for `sitelog.yourdomain.com`. The app forces `https://`, and logins need it.
+Go to **Security → SSL**. Install the free SSL certificate for `sitelog.pantrio.ca`. The app forces `https://`, and logins need it.
 
 ## 3. Check the PHP settings
 
@@ -52,7 +52,7 @@ Your database and uploaded photos are kept in a `data` folder. By default that f
 
 ## 6. Run setup
 
-1. Open `https://sitelog.yourdomain.com/setup.php`.
+1. Open `https://sitelog.pantrio.ca/setup.php`.
 2. Every check should show a ✓.
 3. Enter your name, email and a password of 10 or more characters.
 4. Leave **Load the 6129 Dansereau Crescent checklist** ticked, then **Create owner login**.
@@ -61,7 +61,7 @@ Setup locks itself as soon as a login exists.
 
 ## 7. Put it on your phone
 
-Open `https://sitelog.yourdomain.com` on your phone and sign in.
+Open `https://sitelog.pantrio.ca` on your phone and sign in.
 
 - **iPhone (Safari):** tap Share, then **Add to Home Screen**.
 - **Android (Chrome):** tap ⋮, then **Add to Home screen** (or **Install app**).
@@ -77,7 +77,7 @@ Everything is in the data folder: `sitelog.sqlite` plus `uploads/`. Hostinger's 
 From any computer with a terminal, run:
 
 ```
-BASE=https://sitelog.yourdomain.com tests/smoke.sh
+BASE=https://sitelog.pantrio.ca tests/smoke.sh
 ```
 
 It confirms that sign-in is enforced and that the app code, data and config can't be opened from the web.

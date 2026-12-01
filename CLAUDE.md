@@ -2,6 +2,7 @@
 
 Construction job tracker: jobs, staged task lists, photos and files per task, logins. Owner: Devin (acts as his own general contractor). Goal: grow it into a full Jobber-style field-service app (see docs/ROADMAP.md).
 
+- Live address: https://sitelog.pantrio.ca (subdomain of pantrio.ca, its own folder public_html/sitelog; the main pantrio.ca site is a separate project).
 - Hosting: Hostinger shared hosting (PHP 8.2/8.3, LiteSpeed, hPanel Git deploy). See docs/DEPLOY-HOSTINGER.md.
 - Stack: plain PHP 8 (no framework, no Composer), SQLite via PDO, vanilla JS/HTML/CSS (no build step). Keep it that way unless Devin agrees otherwise: it must deploy by copying files.
 - GitHub: ddwilliams1074-del/site-log. `main` is what Hostinger deploys; work on a branch and open a PR.
