@@ -201,7 +201,7 @@ final class Files
     {
         $name = preg_replace('/[\x00-\x1F\x7F\/\\\\:*?"<>|]+/u', ' ', $name) ?? '';
         $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
-        return mb_substr($name, 0, 150);
+        return function_exists('mb_substr') ? mb_substr($name, 0, 150) : substr($name, 0, 150);
     }
 
     private static function ascii(string $s): string

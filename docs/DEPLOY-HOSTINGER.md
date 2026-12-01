@@ -52,6 +52,7 @@ Your database and uploaded photos are kept in a `data` folder. By default that f
 
 ## 6. Run setup
 
+1. First open `https://sitelog.pantrio.ca/check.php`. It lists anything the server is missing (PHP version, extensions, missing folders) and how to fix each one. Carry on once everything shows ✓.
 1. Open `https://sitelog.pantrio.ca/setup.php`.
 2. Every check should show a ✓.
 3. Enter your name, email and a password of 10 or more characters.
@@ -86,7 +87,7 @@ It confirms that sign-in is enforced and that the app code, data and config can'
 
 | What you see | Fix |
 |---|---|
-| A blank page or "500" error | Check step 3 (PHP 8.2+, `pdo_sqlite`). In `config.php`, set `'debug' => true` and reload to see the error. Set it back to `false` after. |
+| A blank page or "500" error | Open `/check.php` first: it names the problem. Otherwise: Check step 3 (PHP 8.2+, `pdo_sqlite`). In `config.php`, set `'debug' => true` and reload to see the error. Set it back to `false` after. |
 | "The data folder could not be created" | The `data_dir` in `config.php` points somewhere PHP can't write to. Check the path. |
 | Big uploads fail | Raise `upload_max_filesize` and `post_max_size` (step 3), and `max_upload_mb` in `config.php`. |
 | Forgot your password | Ask Claude for a one-line reset script, or delete `sitelog.sqlite` to start over. Deleting it also deletes all jobs and tasks. |
