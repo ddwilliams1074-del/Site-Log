@@ -2,3 +2,4 @@
 /data/*
 !/data/.htaccess
 .DS_Store
+/_Upload/

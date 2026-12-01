@@ -1,0 +1,45 @@
+SITE LOG - HOW TO UPLOAD TO HOSTINGER
+Version {{VERSION}} ({{COMMIT}}), built {{DATE}}
+Website: https://sitelog.pantrio.ca
+
+These same steps work for the first install AND for every update.
+The zip never contains your database, photos or config.php, so uploading it
+over the old version keeps all your jobs, tasks and photos.
+
+BEFORE THE FIRST UPLOAD ONLY (one time)
+  A. hPanel > Websites > pantrio.ca > Manage > Advanced > PHP Configuration:
+       - PHP version: 8.2 or 8.3
+       - PHP extensions: pdo_sqlite, sqlite3, fileinfo and mbstring ticked
+       - PHP options: upload_max_filesize 64M, post_max_size 70M
+  B. hPanel > Security > SSL: free SSL installed for sitelog.pantrio.ca
+
+UPLOAD STEPS
+  1. hPanel > Websites > pantrio.ca > Manage > File Manager.
+  2. Open the subdomain's folder: public_html > sitelog
+     (Not sure which folder? hPanel > Domains > Subdomains shows it next to
+     sitelog.pantrio.ca.)
+  3. Click the Upload button (top right) > File, and pick:
+       C:\Users\ddwil\OneDrive\Documents\AI Code\Website-SiteLog\_Upload\sitelog-upload.zip
+  4. Right-click sitelog-upload.zip > Extract.
+       - Extract to: leave it as the current folder (do NOT type a new folder name).
+       - If it asks about existing files: choose Overwrite / Replace all.
+  5. Check the folder now shows these directly inside public_html/sitelog
+     (not inside another "sitelog" folder):
+       .htaccess   app   config.sample.php   data   public   task-lists
+     Hidden files: if you don't see .htaccess, click Settings (gear) in File
+     Manager and turn on "Show hidden files".
+  6. Right-click sitelog-upload.zip > Delete (only the zip).
+  7. Open https://sitelog.pantrio.ca/check.php
+       - Every line should show a green tick. Fix anything with a red X using
+         the note under it, then reload.
+  8. First install only: open https://sitelog.pantrio.ca/setup.php and create
+     your owner login. After that, just use https://sitelog.pantrio.ca
+
+NEVER DELETE (in public_html/sitelog)
+  data         your database and all uploaded photos and files
+  config.php   your settings (only there if you made one)
+
+IF SOMETHING GOES WRONG
+  - "500" error: open /check.php, it names the problem.
+  - Old screens still showing after an update: press Ctrl+F5 to reload.
+  - Send Claude a screenshot of /check.php and of the File Manager folder.
