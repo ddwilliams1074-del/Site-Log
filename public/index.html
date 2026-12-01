@@ -179,6 +179,7 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;z-index:70;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:520px){#signOutBtn .so-l{display:none}}
+[hidden]{display:none!important}
 .who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .login{max-width:380px;margin:40px auto;display:grid;gap:12px}
 .login h2{margin:0;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.05em}
@@ -699,10 +700,15 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
     const B = window.SiteLogBackend; S.selfHosted = true;
     window.addEventListener('sitelog:signedout', () => { if (S.db) showLogin(false, 'You were signed out. Sign in again.'); });
     $('#signOutBtn').addEventListener('click', async () => { try { await B.logout(); } catch (e) {} location.reload(); });
-    try { const me = await B.me(); signedIn(me.user); }
+    try { const me = await B.me(); if (!me || !me.user) throw Object.assign(new Error('The server check did not return a user.'), { code: 'not_api', status: 200 }); signedIn(me.user); }
     catch (e) {
       if (e.status === 401) showLogin(!!e.data?.needsSetup);
-      else { status("Can't reach the Site Log server. Check your connection and reload."); $('#pAddr').textContent = 'Not connected'; }
+      else {
+        $('#pAddr').textContent = 'Not connected';
+        const detail = e.code === 'offline' ? 'No connection to the server.' : e.code === 'not_api' ? e.message : `The server reported an error (HTTP ${e.status || '?'}): ${e.message || e.code || 'unknown'}`;
+        $('#main').innerHTML = `<div class="notice" id="status"><b>Can't reach the Site Log server.</b><br>${esc(detail)}<br><br>To check the server, open <a href="api/?r=auth/me" target="_blank" rel="noopener">this server check</a> or <a href="setup.php">setup</a>.</div>`;
+        console.error('[sitelog] start failed', e, e.body);
+      }
     }
   }
   async function start() {

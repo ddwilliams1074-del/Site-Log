@@ -18,7 +18,14 @@
     try {
       res = await fetch(BASE + '?r=' + path, { method, headers, body: payload, credentials: 'same-origin', cache: 'no-store' });
     } catch (e) { throw new ApiError(0, 'offline', 'No connection to the server.'); }
-    const data = await res.json().catch(() => ({}));
+    const text = await res.text().catch(() => '');
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) {}
+    if (data === null || typeof data !== 'object') {
+      // Not our API answering (wrong folder, PHP not running, host error page...)
+      const err = new ApiError(res.status, 'not_api', `The server answered with something other than Site Log (HTTP ${res.status}).`);
+      err.data = {}; err.body = text.slice(0, 300); throw err;
+    }
     if (!res.ok) {
       const err = new ApiError(res.status, data.error || 'http_' + res.status, data.message);
       err.data = data;
