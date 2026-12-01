@@ -1,0 +1,74 @@
+stage,task,who
+Pre-construction and approvals,Finalize drawings,Owner
+Pre-construction and approvals,Confirm address and legal on all forms,Owner
+Pre-construction and approvals,Sign trade quotes and confirm scope,Owner
+Pre-construction and approvals,Building permit,Owner
+Pre-construction and approvals,Trade permits,Trades
+Pre-construction and approvals,FortisAlberta work order 500146862,Owner / Lee Ridge
+Pre-construction and approvals,Order long-lead items,Owner / Hinse
+Pre-construction and approvals,Notify insurer,Owner
+Site prep and layout,Protect the house,Owner
+Site prep and layout,Clear and clean the basement,Owner
+Site prep and layout,Check existing conditions,Owner
+Site prep and layout,Snap layout lines on the slab,Owner / framer
+Electrical service upgrade (100 A to 200 A),Fortis work in the road allowance,FortisAlberta
+Electrical service upgrade (100 A to 200 A),"Check the existing 3"" conduit to the property line",Electrician to coordinate
+Electrical service upgrade (100 A to 200 A),Install the underground service cable,Electrician to coordinate
+Electrical service upgrade (100 A to 200 A),New 200 A main panel,Lee Ridge
+Electrical service upgrade (100 A to 200 A),Service inspection and reconnect,Lee Ridge / Fortis
+Underground plumbing,Laundry floor drain,Hinse
+Underground plumbing,Underground plumbing inspection,Hinse / inspector
+Underground plumbing,Patch concrete,Hinse
+Framing,Perimeter walls,Framer
+Framing,Interior partitions,Framer
+Framing,Plumbing walls,Framer
+Framing,Door rough openings,Framer
+Framing,Backing and blocking,Framer
+Framing,Bulkheads and fire blocking,Framer
+Mechanical rough-in (HVAC and gas),Suite furnace,Hinse
+Mechanical rough-in (HVAC and gas),Ductwork,Hinse
+Mechanical rough-in (HVAC and gas),Exhausts and fresh air,Hinse
+Mechanical rough-in (HVAC and gas),Main-house heat pump rough-in (dual fuel),Hinse
+Mechanical rough-in (HVAC and gas),Gas lines,Hinse
+Mechanical rough-in (HVAC and gas),Thermostat wiring,Hinse
+Plumbing rough-in,Water heater,Hinse
+Plumbing rough-in,Supply and drain piping,Hinse
+Plumbing rough-in,Set the shower base and shower valve,Hinse
+Plumbing rough-in,Pressure test,Hinse
+Electrical and low-voltage rough-in,Sub-panel and media panel,Lee Ridge
+Electrical and low-voltage rough-in,Circuits and boxes per drawing,Lee Ridge
+Electrical and low-voltage rough-in,Kitchen changes,Lee Ridge
+Electrical and low-voltage rough-in,Low-voltage runs,Lee Ridge
+Electrical and low-voltage rough-in,Heat pump and EV circuits,Lee Ridge
+Electrical and low-voltage rough-in,Smoke and CO alarms,Lee Ridge
+Rough-in inspections,"Plumbing, gas, HVAC and electrical rough-in inspections",Trades
+Rough-in inspections,Building framing / rough-in inspection,Owner
+Rough-in inspections,Photo every wall and ceiling,Owner
+"Insulation, sound and fire separation",Patch the existing vapour barrier,Owner / trades
+"Insulation, sound and fire separation",Firestop penetrations,Each trade
+"Insulation, sound and fire separation",Acoustic insulation,B&B
+"Insulation, sound and fire separation",Insulation / vapour barrier inspection,Owner
+"Drywall, texture and paint",Resilient channel,B&B
+"Drywall, texture and paint",Board,B&B
+"Drywall, texture and paint",Fire separation inspection,Owner
+"Drywall, texture and paint","Tape, mud, sand, ceiling splatter texture",B&B
+"Drywall, texture and paint",Prime and paint walls (2 coats),B&B
+"Flooring, doors and trim",Flooring,Owner
+"Flooring, doors and trim",Hang doors,Owner
+"Flooring, doors and trim","Baseboard, casing, closet shelving",Owner
+"Flooring, doors and trim",Paint doors and trim,B&B
+"Cabinets, countertops and tile",Install cabinets,Owner
+"Cabinets, countertops and tile",Template and install quartz,Fabricator
+"Cabinets, countertops and tile",Tile,Owner
+Final trim-out,Plumbing fixtures,Hinse
+Final trim-out,Appliances,Owner
+Final trim-out,Electrical trim,Lee Ridge
+Final trim-out,Commission suite furnace and water heater,Hinse
+Final trim-out,Commission main-house heat pump (dual fuel),Hinse
+Final trim-out,Test alarms,Lee Ridge / Owner
+Final trim-out,"Bath accessories, mirror, blinds, address sign",Owner
+Final inspections and occupancy,Trade final inspections,Trades
+Final inspections and occupancy,Building final inspection,Owner
+Final inspections and occupancy,Deficiency walk-through,Owner
+Final inspections and occupancy,Occupancy permit and suite registration,Owner
+Final inspections and occupancy,Close-out package,Owner
