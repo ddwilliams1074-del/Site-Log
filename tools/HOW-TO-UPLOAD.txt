@@ -3,8 +3,9 @@ Version {{VERSION}} ({{COMMIT}}), built {{DATE}}
 Website: https://sitelog.pantrio.ca
 
 These same steps work for the first install AND for every update.
-The zip never contains your database, photos or config.php, so uploading it
-over the old version keeps all your jobs, tasks and photos.
+The _Upload folder holds exactly the files that go on the website. It never
+contains your database, photos or config.php, so uploading it over the old
+version keeps all your jobs, tasks and photos.
 
 BEFORE THE FIRST UPLOAD ONLY (one time)
   A. hPanel > Websites > pantrio.ca > Manage > Advanced > PHP Configuration:
@@ -18,17 +19,25 @@ UPLOAD STEPS
   2. Open the subdomain's folder: public_html > sitelog
      (Not sure which folder? hPanel > Domains > Subdomains shows it next to
      sitelog.pantrio.ca.)
-  3. Click the Upload button (top right) > File, and pick:
-       C:\Users\ddwil\OneDrive\Documents\AI Code\Website-SiteLog\_Upload\sitelog-upload.zip
-  4. Right-click sitelog-upload.zip > Extract.
-       - Extract to: leave it as the current folder (do NOT type a new folder name).
-       - If it asks about existing files: choose Overwrite / Replace all.
+  3. On your PC, open this folder in File Explorer:
+       C:\Users\ddwil\OneDrive\Documents\AI Code\Website-SiteLog\_Upload
+     Press Ctrl+A to select everything in it (.htaccess, app,
+     config.sample.php, data, public, task-lists).
+  4. Drag the selected items from File Explorer into the File Manager window
+     (onto the public_html/sitelog file list) and let go.
+       - If it asks about files that already exist: choose Replace / Overwrite
+         (apply to all).
+       - Wait until the upload progress finishes before leaving the page.
+     (If dragging doesn't work: File Manager > Upload > Folder for app,
+     public and task-lists, then Upload > File for .htaccess and
+     config.sample.php.)
   5. Check the folder now shows these directly inside public_html/sitelog
-     (not inside another "sitelog" folder):
+     (not inside another folder):
        .htaccess   app   config.sample.php   data   public   task-lists
      Hidden files: if you don't see .htaccess, click Settings (gear) in File
      Manager and turn on "Show hidden files".
-  6. Right-click sitelog-upload.zip > Delete (only the zip).
+  6. Uploading data only adds its small .htaccess guard file. Your database
+     and photos inside data are not touched.
   7. Open https://sitelog.pantrio.ca/check.php
        - Every line should show a green tick. Fix anything with a red X using
          the note under it, then reload.

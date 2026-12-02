@@ -15,7 +15,7 @@ Construction job tracker: jobs, staged task lists, photos and files per task, lo
 - `data/` (gitignored): `sitelog.sqlite`, `uploads/`, `sessions/`. On Hostinger it should live outside `public_html` via `config.php`.
 - `artifact/site-log.html` is the older claude.ai version (saves through the claude.ai runtime). Live at https://claude.ai/artifact/KpWrayrg7ZLevym8hPJbkB. Not deployed to Hostinger.
 - `task-lists/` importable checklists (6129 Dansereau Crescent basement suite, 73 tasks).
-- Deploy: Devin uploads by hand with Hostinger File Manager. After any change run `tools/build-upload.sh`, copy `_Upload/` to his PC folder, and give him the full numbered upload steps (from tools/HOW-TO-UPLOAD.txt) every time.
+- Deploy: Devin uploads by hand with Hostinger File Manager, no zip files. After any change run `tools/build-upload.sh` (fresh `_Upload/` = exactly the site files; guide goes beside it as `HOW TO UPLOAD.txt`), replace `_Upload/` in his PC folder with it, and give him the full numbered upload steps (from tools/HOW-TO-UPLOAD.txt) every time.
 
 ## Run and check
 
