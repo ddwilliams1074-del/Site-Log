@@ -1,0 +1,122 @@
+{
+ "key": "plumbing-renovation",
+ "name": "Plumbing renovation",
+ "description": "Rough-in and finish plumbing for a renovation or addition.",
+ "stages": [
+  {
+   "name": "Quote and permit",
+   "tasks": [
+    {
+     "title": "Site visit",
+     "who": "Plumber"
+    },
+    {
+     "title": "Quote",
+     "who": "Plumber"
+    },
+    {
+     "title": "Plumbing permit",
+     "who": "Plumber"
+    }
+   ]
+  },
+  {
+   "name": "Underground (if any)",
+   "tasks": [
+    {
+     "title": "Cut and trench slab",
+     "who": "Plumber"
+    },
+    {
+     "title": "Drain lines and floor drains",
+     "who": "Plumber"
+    },
+    {
+     "title": "Underground inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Patch concrete",
+     "who": "Plumber"
+    }
+   ]
+  },
+  {
+   "name": "Rough-in",
+   "tasks": [
+    {
+     "title": "Drain, waste and vent piping",
+     "who": "Plumber"
+    },
+    {
+     "title": "Water supply lines",
+     "who": "Plumber"
+    },
+    {
+     "title": "Tub / shower valves and bases",
+     "who": "Plumber"
+    },
+    {
+     "title": "Pressure / water test",
+     "who": "Plumber"
+    }
+   ]
+  },
+  {
+   "name": "Rough-in inspection",
+   "tasks": [
+    {
+     "title": "Rough-in inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Photo all piping before cover",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Finish",
+   "tasks": [
+    {
+     "title": "Set toilets and sinks",
+     "who": "Plumber"
+    },
+    {
+     "title": "Faucets and trim",
+     "who": "Plumber"
+    },
+    {
+     "title": "Water heater / appliance hook-ups",
+     "who": "Plumber"
+    }
+   ]
+  },
+  {
+   "name": "Testing",
+   "tasks": [
+    {
+     "title": "Check for leaks",
+     "who": "Plumber"
+    },
+    {
+     "title": "Check hot water and drains",
+     "who": "Plumber"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Final inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

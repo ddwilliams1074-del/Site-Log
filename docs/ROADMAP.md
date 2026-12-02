@@ -12,14 +12,17 @@ Special logic gets its own route in `public/api/index.php`. Examples are PDF quo
 
 | Piece | Status |
 |---|---|
-| Logins with roles (owner, admin, member) | Done. A team management screen is next (see phase 1). |
+| Logins with roles (owner, admin, member) | Done, with a Team screen to add, turn off, reset and delete logins (2.1). |
+| Companies (organizations) | Done (2.1). Every record belongs to a company; billing columns (`plan`, `status`, `seat_limit`, Stripe ids) are ready. |
+| Job types | Done (2.1). 10 built-in types in `app/templates/`, saved custom types, stage builder in the New job box. |
+| Delete a job | Done (2.1). Removes its tasks, photos and unused files. |
 | Clients table and `jobs.clientId` | Database and API done. No screen yet. |
 | Stored files reusable by any feature | Done (`files` table). |
 | Phone install (home-screen app) | Done. |
 
 ## Phase 1: Team and clients
 
-- **Team screen.** Add crew and trade logins, reset passwords, and turn logins off. The API already exists at `api/?r=users`.
+- **Paid sign-up (Stripe).** Public sign-up creates a new company; Stripe Checkout and webhooks set `plan`, `status` and `seat_limit`.
 - **Clients screen.** Name, company, phone, email, address and notes. Pick a client when creating a job.
 - **Assign tasks to a person.** Add an `assigneeId` field on tasks, plus a "My tasks" filter.
 - **Activity log.** Who did what and when: task done, photo added, file deleted.

@@ -78,15 +78,15 @@ final class Files
             fail(500, 'storage', 'The server could not save that file.');
         }
         $size = (int) filesize($abs);
-        Db::get()->prepare('INSERT INTO files (id, path, content_type, size, original_name, created_by, created_at) VALUES (?,?,?,?,?,?,?)')
-            ->execute([$id, $rel, $type, $size, $name, $user['id'], now_iso()]);
+        Db::get()->prepare('INSERT INTO files (id, org_id, path, content_type, size, original_name, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)')
+            ->execute([$id, $user['org_id'], $rel, $type, $size, $name, $user['id'], now_iso()]);
         return ['id' => $id, 'url' => self::url($id), 'sizeBytes' => $size, 'contentType' => $type, 'name' => $name];
     }
 
-    public static function serve(string $id, bool $download): void
+    public static function serve(string $id, bool $download, array $user): void
     {
-        $st = Db::get()->prepare('SELECT * FROM files WHERE id = ?');
-        $st->execute([$id]);
+        $st = Db::get()->prepare('SELECT * FROM files WHERE id = ? AND org_id = ?');
+        $st->execute([$id, $user['org_id']]);
         $file = $st->fetch();
         $abs = $file ? data_dir() . '/' . $file['path'] : '';
         if (!$file || !is_file($abs)) {
@@ -148,9 +148,17 @@ final class Files
     }
 
     /** Deletes a stored file unless an attachment still points at it. */
-    public static function deleteIfUnused(string $id): bool
+    /** $orgId limits it to one organization's files (API calls); internal cascades pass null. */
+    public static function deleteIfUnused(string $id, ?string $orgId = null): bool
     {
         $pdo = Db::get();
+        if ($orgId !== null) {
+            $st = $pdo->prepare('SELECT 1 FROM files WHERE id = ? AND org_id = ?');
+            $st->execute([$id, $orgId]);
+            if (!$st->fetchColumn()) {
+                return false;
+            }
+        }
         $st = $pdo->prepare('SELECT COUNT(*) FROM attachments WHERE file_id = ?');
         $st->execute([$id]);
         if ((int) $st->fetchColumn() > 0) {

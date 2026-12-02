@@ -20,7 +20,7 @@ function json_out($data, int $status = 200): void
     echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }
 
-function fail(int $status, string $code, string $message): void
+function fail(int $status, string $code, string $message): never
 {
     throw new HttpError($status, $code, $message);
 }

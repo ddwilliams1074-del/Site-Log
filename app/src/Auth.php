@@ -39,7 +39,8 @@ final class Auth
         if (!$id) {
             return null;
         }
-        $st = Db::get()->prepare('SELECT id, name, email, role FROM users WHERE id = ? AND active = 1');
+        $st = Db::get()->prepare('SELECT u.id, u.name, u.email, u.role, u.org_id, o.name AS org_name, o.status AS org_status
+            FROM users u JOIN organizations o ON o.id = u.org_id WHERE u.id = ? AND u.active = 1');
         $st->execute([$id]);
         $u = $st->fetch();
         return $u ?: null;
@@ -87,7 +88,7 @@ final class Auth
         self::startSession();
         session_regenerate_id(true);
         $_SESSION['uid'] = $u['id'];
-        return ['id' => $u['id'], 'name' => $u['name'], 'email' => $u['email'], 'role' => $u['role']];
+        return self::user() ?? fail(500, 'server_error', 'Signed in, but the account could not be loaded.');
     }
 
     public static function logout(): void
@@ -97,7 +98,7 @@ final class Auth
         session_destroy();
     }
 
-    public static function createUser(string $name, string $email, string $password, string $role): array
+    public static function createUser(string $name, string $email, string $password, string $role, string $orgId): array
     {
         $name = trim($name);
         $email = trim($email);
@@ -113,12 +114,43 @@ final class Auth
         $id = new_id();
         $t = now_iso();
         try {
-            Db::get()->prepare('INSERT INTO users (id, name, email, password_hash, role, created_at, updated_at) VALUES (?,?,?,?,?,?,?)')
-                ->execute([$id, $name, $email, password_hash($password, PASSWORD_DEFAULT), $role, $t, $t]);
+            Db::get()->prepare('INSERT INTO users (id, org_id, name, email, password_hash, role, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)')
+                ->execute([$id, $orgId, $name, $email, password_hash($password, PASSWORD_DEFAULT), $role, $t, $t]);
         } catch (PDOException $e) {
             fail(409, 'email_taken', 'Someone already uses that email address.');
         }
-        return ['id' => $id, 'name' => $name, 'email' => $email, 'role' => $role];
+        return ['id' => $id, 'name' => $name, 'email' => $email, 'role' => $role, 'active' => true];
+    }
+
+    public static function createOrg(string $name): string
+    {
+        $id = new_id();
+        $t = now_iso();
+        Db::get()->prepare('INSERT INTO organizations (id, name, created_at, updated_at) VALUES (?,?,?,?)')
+            ->execute([$id, trim($name) ?: 'My Company', $t, $t]);
+        return $id;
+    }
+
+    /** Number of active owners left in an organization if $exceptId were removed or demoted. */
+    public static function ownersLeft(string $orgId, string $exceptId): int
+    {
+        $st = Db::get()->prepare("SELECT COUNT(*) FROM users WHERE org_id = ? AND role = 'owner' AND active = 1 AND id <> ?");
+        $st->execute([$orgId, $exceptId]);
+        return (int) $st->fetchColumn();
+    }
+
+    public static function changePassword(array $user, string $current, string $new): void
+    {
+        $st = Db::get()->prepare('SELECT password_hash FROM users WHERE id = ?');
+        $st->execute([$user['id']]);
+        if (!password_verify($current, (string) $st->fetchColumn())) {
+            fail(400, 'bad_password', 'Your current password is not right.');
+        }
+        if (strlen($new) < 10) {
+            fail(400, 'weak_password', 'Use a password of at least 10 characters.');
+        }
+        Db::get()->prepare('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?')
+            ->execute([password_hash($new, PASSWORD_DEFAULT), now_iso(), $user['id']]);
     }
 
     public static function userCount(): int

@@ -178,7 +178,41 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
 .gallery h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.05em;font-size:16px;margin:8px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;z-index:70;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media (max-width:520px){#signOutBtn .so-l{display:none}}
+.acctwrap{position:relative;flex:none;margin-left:auto}
+@media (max-width:560px){.jobsel{order:3;flex-basis:100%}}
+.field label.plain{display:flex;gap:8px;align-items:center;font-weight:500}
+.field label.plain input{width:auto;flex:none}
+.field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.acctbtn{width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--chalk-soft);color:var(--chalk);border:1px solid var(--line);cursor:pointer}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:40;display:grid}
+.menu .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:block}
+.menu .who b{display:block;color:var(--ink);font-size:14px}
+.menu button{background:none;border:0;text-align:left;padding:10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--paper)}
+.menu button.danger{color:var(--danger)}
+dialog.wide{width:min(780px,calc(100% - 24px))}
+dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
+.stagelist{display:grid;gap:10px}
+.stagecard{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);display:grid;gap:8px}
+.stagehead{display:flex;gap:6px;align-items:center}
+.stagehead .num{font-family:var(--f-display);font-weight:700;color:var(--muted);min-width:22px}
+.stagehead input{flex:1;min-width:0;font-weight:600}
+.stagecard textarea{min-height:84px;font-family:var(--f-body);font-size:14px}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer;color:var(--muted);flex:none;font-size:14px}
+.iconbtn:hover{color:var(--ink)}
+.hint{margin:0;color:var(--muted);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.users{display:grid;gap:8px}
+.urow{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--paper)}
+.urow .top2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.urow .nm{flex:1;min-width:160px}
+.urow .nm b{display:block}
+.urow .nm small{color:var(--muted)}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:var(--chalk-soft);color:var(--chalk)}
+.tag.off{background:var(--line);color:var(--muted)}
+.dangerzone{border:1px solid var(--danger);border-radius:10px;padding:12px;display:grid;gap:8px}
+.dangerzone h4{margin:0;color:var(--danger)}
 [hidden]{display:none!important}
 .who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .login{max-width:380px;margin:40px auto;display:grid;gap:12px}
@@ -195,8 +229,17 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
       <div class="jobsel">
         <label for="job" class="sr" hidden>Job</label>
         <select id="job" aria-label="Job"></select>
+        <button class="btn" id="editJobBtn" type="button" title="Edit or delete this job" aria-label="Edit or delete this job" hidden>✎</button>
         <button class="btn" id="newJobBtn" type="button">+ Job</button>
-        <button class="btn" id="signOutBtn" type="button" hidden title="Sign out" aria-label="Sign out"><span aria-hidden="true">⏻</span><span class="so-l"> Sign out</span></button>
+      </div>
+      <div class="acctwrap" id="acctWrap" hidden>
+        <button class="acctbtn" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Account and sign out">?</button>
+        <div class="menu" id="acctMenu" role="menu" hidden>
+          <div class="who"><b id="acctName"></b><span id="acctEmail"></span><br><span id="acctOrg"></span></div>
+          <button type="button" role="menuitem" id="mTeam" hidden>👥 Team &amp; user accounts</button>
+          <button type="button" role="menuitem" id="mPass">🔑 Change my password</button>
+          <button type="button" role="menuitem" class="danger" id="mSignOut">⏻ Sign out</button>
+        </div>
       </div>
     </div>
     <div class="progress">
@@ -221,13 +264,70 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
   </form>
 </dialog>
 
-<dialog id="jobDlg">
+<dialog id="jobDlg" class="wide">
   <form method="dialog" id="jobForm">
     <h3>New job</h3>
-    <div class="field"><label for="jobName">Job name</label><input id="jobName" required placeholder="e.g. Garage build"></div>
-    <div class="field"><label for="jobAddr">Address</label><input id="jobAddr" placeholder="Street, town"></div>
-    <div class="field"><label class="plain"><input type="checkbox" id="jobCopy"> Start with the legal suite checklist stages</label></div>
-    <div class="dlgact"><button class="btn" type="button" id="jobCancel">Cancel</button><button class="btn primary" type="submit">Create job</button></div>
+    <div class="row2">
+      <div class="field"><label for="jobName">Job name</label><input id="jobName" required placeholder="e.g. Smith backyard fence"></div>
+      <div class="field"><label for="jobAddr">Address</label><input id="jobAddr" placeholder="Street, town"></div>
+    </div>
+    <div class="field"><label for="jobType">Type of job</label><select id="jobType"></select>
+      <p class="hint" id="jobTypeHint">Picking a type fills in its stages and tasks below. Change anything before you create the job.</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <b>Stages and tasks</b>
+      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="stImport">Import a list…</button><button class="btn" type="button" id="stAdd">+ Add stage</button></span>
+    </div>
+    <p class="hint">One task per line. Add <b>| who</b> after a task to say who does it, e.g. <i>Set posts in concrete | Crew</i>.</p>
+    <div class="stagelist" id="stageList"></div>
+    <div class="field"><label class="plain"><input type="checkbox" id="saveType"> Save these stages as a job type I can pick next time</label>
+      <input id="saveTypeName" placeholder="Name for this job type, e.g. Garage build" hidden></div>
+    <div class="dlgact"><button class="btn" type="button" id="jobCancel">Cancel</button><button class="btn primary" type="submit" id="jobGo">Create job</button></div>
+  </form>
+</dialog>
+
+<dialog id="editJobDlg">
+  <form method="dialog" id="editJobForm">
+    <h3>Edit job</h3>
+    <div class="field"><label for="ejName">Job name</label><input id="ejName" required></div>
+    <div class="field"><label for="ejAddr">Address</label><input id="ejAddr"></div>
+    <div class="dlgact"><button class="btn" type="button" id="ejCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+    <div class="dangerzone">
+      <h4>Delete this job</h4>
+      <p class="hint" id="ejDelInfo"></p>
+      <label class="plain"><input type="checkbox" id="ejDelOk"> Yes, delete this job and everything in it. This can't be undone.</label>
+      <div><button class="btn danger" type="button" id="ejDelete" disabled>Delete job</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="teamDlg" class="wide">
+  <form method="dialog" id="teamForm">
+    <h3>Team &amp; user accounts</h3>
+    <div class="field"><label for="orgName">Company name</label>
+      <div style="display:flex;gap:8px"><input id="orgName" style="flex:1"><button class="btn" type="button" id="orgSave">Save</button></div></div>
+    <p class="hint"><b>Owner</b> and <b>Admin</b> can manage users. <b>Member</b> can work on jobs, tasks and photos. A deleted user's jobs, tasks and photos stay.</p>
+    <div class="users" id="userList"><p class="hint">Loading…</p></div>
+    <div class="stagecard">
+      <b>Add a user</b>
+      <div class="row2">
+        <div class="field"><label for="nuName">Name</label><input id="nuName"></div>
+        <div class="field"><label for="nuEmail">Email (their login)</label><input id="nuEmail" type="email" autocomplete="off"></div>
+        <div class="field"><label for="nuPass">Temporary password (10+ characters)</label><input id="nuPass" type="text" autocomplete="off"></div>
+        <div class="field"><label for="nuRole">Role</label><select id="nuRole"><option value="member">Member</option><option value="admin">Admin</option><option value="owner">Owner</option></select></div>
+      </div>
+      <p class="hint">Give them the temporary password. They can change it from their account menu.</p>
+      <div><button class="btn primary" type="button" id="nuAdd">Add user</button></div>
+    </div>
+    <div class="dlgact"><button class="btn" type="button" id="teamClose">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="passDlg">
+  <form method="dialog" id="passForm">
+    <h3>Change my password</h3>
+    <div class="field"><label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="pwNew">New password (10+ characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="dlgact"><button class="btn" type="button" id="pwCancel">Cancel</button><button class="btn primary" type="submit">Change password</button></div>
   </form>
 </dialog>
 
@@ -274,6 +374,7 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
     const job = S.jobs.find(j => j.id === S.jobId);
     const tasks = jobTasks(), done = tasks.filter(t => t.done).length, pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
     $('#pAddr').textContent = job ? (job.address || job.name) : (S.loaded.jobs ? 'No jobs yet' : 'Loading your jobs…');
+    $('#editJobBtn').hidden = !(job && S.canWrite && S.db);
     $('#pCount').textContent = `${done} / ${tasks.length}`;
     $('#pPct').textContent = pct + '%';
     $('#pPhotos').textContent = jobPhotos().length;
@@ -589,15 +690,219 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
     }
     toast(`Added ${items.length} task${items.length > 1 ? 's' : ''}`);
   }
-  async function createJob(name, address, copy) {
-    const ref = S.db.collection('jobs').doc();
-    await ref.set({ name, address, createdAt: new Date().toISOString(), sort: S.jobs.length + 1 });
-    if (copy) {
-      const src = S.tasks.filter(t => t.jobId === 'dansereau-6129');
-      for (const t of src) await S.db.collection('tasks').doc().set({ jobId: ref.id, stage: t.stage, stageOrder: t.stageOrder, order: t.order, title: t.title, detail: t.detail || '', who: t.who || '', tip: t.tip || '', notes: '', done: false, doneAt: null });
-    }
-    S.jobId = ref.id; save('sitelog.job', ref.id); render();
+
+
+
+  // ---------- new job: job types + stage builder
+  const BLANK = { id: 'blank', name: 'Blank job (build my own stages)', stages: [{ name: 'Stage 1', tasks: [] }] };
+  let draft = [];   // [{name, text}]
+  const stagesToDraft = (stages) => stages.map(st => ({ name: st.name, text: (st.tasks || []).map(t => t.title + (t.who ? ' | ' + t.who : '')).join('\n') }));
+  const draftToStages = () => draft.map(d => ({ name: d.name.trim(), tasks: d.text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const [title, ...w] = l.replace(/^[-*•☐\[\]\s]+/, '').split('|'); return { title: title.trim(), who: w.join('|').trim() }; }).filter(t => t.title) })).filter(st => st.name || st.tasks.length);
+  function jobStages(jobId) {
+    return stagesOf(S.tasks.filter(t => t.jobId === jobId)).map(st => ({ name: st.name, tasks: st.tasks.map(t => ({ title: t.title, who: t.who || '' })) }));
   }
+  function renderDraft() {
+    const box = $('#stageList');
+    box.innerHTML = draft.map((d, i) => `<div class="stagecard" data-si="${i}">
+      <div class="stagehead"><span class="num">${i + 1}.</span><input aria-label="Stage ${i + 1} name" data-sname="${i}" value="${esc(d.name)}" placeholder="Stage name">
+        <button type="button" class="iconbtn" data-smove="${i}|-1" title="Move up" aria-label="Move stage up" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="iconbtn" data-smove="${i}|1" title="Move down" aria-label="Move stage down" ${i === draft.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="iconbtn" data-sdel="${i}" title="Remove stage" aria-label="Remove stage">✕</button></div>
+      <textarea aria-label="Tasks for stage ${i + 1}" data-stasks="${i}" placeholder="One task per line, e.g.&#10;Dig post holes | Crew">${esc(d.text)}</textarea></div>`).join('') || '<p class="hint">No stages yet. Add one, or import a list.</p>';
+  }
+  function importIntoBuilder(items) {
+    if (!items.length) { toast('No tasks found in that list.'); return; }
+    const by = new Map(); items.forEach(it => { if (!by.has(it.stage)) by.set(it.stage, []); by.get(it.stage).push(it); });
+    if (draft.length === 1 && !draft[0].text.trim()) draft = [];
+    by.forEach((list, name) => draft.push({ name, text: list.map(t => t.title + (t.who ? ' | ' + t.who : '')).join('\n') }));
+    renderDraft(); toast(`Added ${items.length} task${items.length > 1 ? 's' : ''}`);
+  }
+  async function loadTemplates() {
+    if (!S.selfHosted) return [];
+    try { return await window.SiteLogBackend.api('templates'); } catch (e) { toast("Couldn't load the job types."); return []; }
+  }
+  async function openJobDlg() {
+    if (!S.canWrite) { toast("You don't have edit access."); return; }
+    $('#jobForm').reset(); $('#saveTypeName').hidden = true;
+    $('#saveType').closest('.field').hidden = !S.selfHosted;
+    const sel = $('#jobType');
+    sel.innerHTML = '<option value="blank">Loading job types…</option>'; draft = stagesToDraft(BLANK.stages); renderDraft();
+    $('#jobDlg').showModal();
+    S.templates = await loadTemplates();
+    const built = S.templates.filter(t => t.builtIn), mine = S.templates.filter(t => !t.builtIn);
+    const jobsWithTasks = S.jobs.filter(j => S.tasks.some(t => t.jobId === j.id));
+    sel.innerHTML = `<option value="blank">${esc(BLANK.name)}</option>`
+      + (built.length ? `<optgroup label="Job types">${built.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>` : '')
+      + (mine.length ? `<optgroup label="My saved job types">${mine.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>` : '')
+      + (jobsWithTasks.length ? `<optgroup label="Copy stages from one of my jobs">${jobsWithTasks.map(j => `<option value="job:${esc(j.id)}">${esc(j.name)}</option>`).join('')}</optgroup>` : '');
+    $('#jobTypeHint').textContent = 'Picking a type fills in its stages and tasks below. Change anything before you create the job.';
+  }
+  function pickType(v) {
+    if (v === 'blank') { draft = stagesToDraft(BLANK.stages); $('#jobTypeHint').textContent = 'Add your own stages and tasks below, or import a list.'; }
+    else if (v.startsWith('job:')) { draft = stagesToDraft(jobStages(v.slice(4))); $('#jobTypeHint').textContent = 'Copied the stages and tasks from that job (not its progress, notes or photos).'; }
+    else { const t = (S.templates || []).find(x => x.id === v); if (!t) return; draft = stagesToDraft(t.stages); $('#jobTypeHint').textContent = (t.description ? t.description + ' ' : '') + `${t.stages.length} stages. Change anything below before you create the job.`; }
+    renderDraft();
+  }
+  $('#jobType').addEventListener('change', (e) => {
+    const hasWork = draft.some(d => d.text.trim());
+    if (hasWork && S.lastType !== undefined && !confirmReplace()) { e.target.value = S.lastType; return; }
+    S.lastType = e.target.value; pickType(e.target.value);
+  });
+  // Replacing typed stages needs a second pick of the same type within 4 s (no browser pop-ups).
+  let replaceArmed = null;
+  function confirmReplace() {
+    const v = $('#jobType').value;
+    if (replaceArmed === v) { replaceArmed = null; return true; }
+    replaceArmed = v; setTimeout(() => { if (replaceArmed === v) replaceArmed = null; }, 4000);
+    toast('This replaces the stages below. Pick it again to confirm.'); return false;
+  }
+  $('#stageList').addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.sname !== undefined) draft[+t.dataset.sname].name = t.value;
+    if (t.dataset.stasks !== undefined) draft[+t.dataset.stasks].text = t.value;
+  });
+  $('#stageList').addEventListener('click', (e) => {
+    const mv = e.target.closest('[data-smove]'), del = e.target.closest('[data-sdel]');
+    if (mv) { const [i, d] = mv.dataset.smove.split('|').map(Number); const j = i + d; [draft[i], draft[j]] = [draft[j], draft[i]]; renderDraft(); }
+    if (del) { draft.splice(+del.dataset.sdel, 1); renderDraft(); }
+  });
+  $('#stAdd').addEventListener('click', () => { draft.push({ name: 'Stage ' + (draft.length + 1), text: '' }); renderDraft(); const ins = document.querySelectorAll('[data-sname]'); ins[ins.length - 1]?.select(); });
+  $('#stImport').addEventListener('click', () => { S.importTarget = 'builder'; $('#importText').value = ''; $('#importFile').value = ''; $('#importDlg').showModal(); });
+  $('#saveType').addEventListener('change', (e) => { $('#saveTypeName').hidden = !e.target.checked; if (e.target.checked) $('#saveTypeName').focus(); });
+  $('#jobCancel').addEventListener('click', () => $('#jobDlg').close());
+  $('#jobForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#jobName').value.trim(); if (!name) return;
+    const stages = draftToStages(), address = $('#jobAddr').value.trim(), type = $('#jobType').value;
+    const typeName = $('#jobType').selectedOptions[0]?.textContent || '';
+    if ($('#saveType').checked && !$('#saveTypeName').value.trim()) { toast('Give the new job type a name.'); $('#saveTypeName').focus(); return; }
+    const go = $('#jobGo'); go.disabled = true; go.textContent = 'Creating…';
+    try {
+      const id = await createJob({ name, address, jobType: type.startsWith('job:') || type === 'blank' ? '' : type, typeName, stages });
+      if ($('#saveType').checked) {
+        try { await window.SiteLogBackend.api('templates', { method: 'POST', body: { name: $('#saveTypeName').value.trim(), stages } }); toast('Job created and job type saved'); }
+        catch (err) { toast('Job created, but the job type could not be saved: ' + (err.message || '')); }
+      } else toast('Job created');
+      $('#jobDlg').close(); S.jobId = id; save('sitelog.job', id); render();
+    } catch (err) { toast(err?.message ? "Couldn't create the job: " + err.message : "Couldn't create the job."); }
+    finally { go.disabled = false; go.textContent = 'Create job'; }
+  });
+  async function createJob({ name, address, jobType, stages }) {
+    if (S.selfHosted) {
+      const B = window.SiteLogBackend, id = B.newId();
+      await B.api('jobs/new', { method: 'POST', body: { id, name, address, jobType, stages } });
+      await B.refresh(); return id;
+    }
+    const ref = S.db.collection('jobs').doc();
+    await ref.set({ name, address, jobType, createdAt: new Date().toISOString(), sort: S.jobs.length + 1 });
+    for (const [si, st] of stages.entries()) for (const [ti, t] of st.tasks.entries())
+      await S.db.collection('tasks').doc().set({ jobId: ref.id, stage: st.name, stageOrder: si + 1, order: ti + 1, title: t.title, detail: '', who: t.who, tip: '', notes: '', done: false, doneAt: null });
+    return ref.id;
+  }
+
+  // ---------- edit / delete job
+  $('#editJobBtn').addEventListener('click', () => {
+    const j = S.jobs.find(x => x.id === S.jobId); if (!j) return;
+    $('#ejName').value = j.name || ''; $('#ejAddr').value = j.address || ''; $('#ejDelOk').checked = false; $('#ejDelete').disabled = true;
+    const nt = S.tasks.filter(t => t.jobId === j.id).length, np = S.photos.filter(p => p.jobId === j.id).length;
+    $('#ejDelInfo').textContent = `Deletes "${j.name}" with its ${nt} task${nt === 1 ? '' : 's'} and ${np} photo${np === 1 ? '' : 's'} / file${np === 1 ? '' : 's'}.`;
+    $('#editJobDlg').showModal();
+  });
+  $('#ejCancel').addEventListener('click', () => $('#editJobDlg').close());
+  $('#ejDelOk').addEventListener('change', (e) => { $('#ejDelete').disabled = !e.target.checked; });
+  $('#editJobForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const name = $('#ejName').value.trim(); if (!name) return;
+    try { await S.db.doc('jobs/' + S.jobId).update({ name, address: $('#ejAddr').value.trim() }); $('#editJobDlg').close(); toast('Job saved'); }
+    catch (err) { toast("Couldn't save the job."); }
+  });
+  $('#ejDelete').addEventListener('click', async () => {
+    if (!$('#ejDelOk').checked) return;
+    const id = S.jobId, btn = $('#ejDelete'); btn.disabled = true; btn.textContent = 'Deleting…';
+    try {
+      if (S.selfHosted) { await S.db.doc('jobs/' + id).delete(); await window.SiteLogBackend.refresh(); }
+      else {
+        for (const p of S.photos.filter(x => x.jobId === id)) { await S.db.doc('photos/' + p.id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {}); }
+        for (const t of S.tasks.filter(x => x.jobId === id)) await S.db.doc('tasks/' + t.id).delete();
+        await S.db.doc('jobs/' + id).delete();
+      }
+      $('#editJobDlg').close(); S.jobId = null; S.openTask = null; save('sitelog.job', ''); toast('Job deleted'); render();
+    } catch (err) { toast("Couldn't delete the job."); }
+    finally { btn.textContent = 'Delete job'; }
+  });
+
+  // ---------- account menu, password, team
+  const isAdmin = () => ['owner', 'admin'].includes(S.user?.role);
+  function renderAccount() {
+    const u = S.user; $('#acctWrap').hidden = !u; if (!u) return;
+    const initials = String(u.name || u.email || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    $('#acctBtn').textContent = initials; $('#acctBtn').title = 'Signed in as ' + (u.name || u.email) + '. Account and sign out';
+    $('#acctName').textContent = u.name || ''; $('#acctEmail').textContent = u.email || ''; $('#acctOrg').textContent = u.org_name || '';
+    $('#mTeam').hidden = !isAdmin();
+  }
+  function closeMenu() { $('#acctMenu').hidden = true; $('#acctBtn').setAttribute('aria-expanded', 'false'); }
+  $('#acctBtn').addEventListener('click', (e) => { e.stopPropagation(); const m = $('#acctMenu'); m.hidden = !m.hidden; $('#acctBtn').setAttribute('aria-expanded', String(!m.hidden)); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#acctWrap')) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  $('#mSignOut').addEventListener('click', async () => { try { await window.SiteLogBackend.logout(); } catch (e) {} location.reload(); });
+  $('#mPass').addEventListener('click', () => { closeMenu(); $('#passForm').reset(); $('#passDlg').showModal(); });
+  $('#pwCancel').addEventListener('click', () => $('#passDlg').close());
+  $('#passForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await window.SiteLogBackend.api('auth/password', { method: 'POST', body: { current: $('#pwCur').value, new: $('#pwNew').value } }); $('#passDlg').close(); toast('Password changed'); }
+    catch (err) { toast(err.message || "Couldn't change the password."); }
+  });
+  const ROLE = { owner: 'Owner', admin: 'Admin', member: 'Member' };
+  let teamUsers = [], teamConfirm = null;
+  async function loadTeam() {
+    const B = window.SiteLogBackend;
+    try {
+      const [org, users] = await Promise.all([B.api('org'), B.api('users')]);
+      $('#orgName').value = org.name || ''; teamUsers = users; renderTeam();
+    } catch (err) { $('#userList').innerHTML = `<p class="hint">${esc(err.message || "Couldn't load the users.")}</p>`; }
+  }
+  function renderTeam() {
+    const me = S.user;
+    $('#userList').innerHTML = teamUsers.map(u => {
+      const self = u.id === me.id, lockedOwner = u.role === 'owner' && me.role !== 'owner';
+      return `<div class="urow" data-uid="${esc(u.id)}">
+        <div class="top2"><div class="nm"><b>${esc(u.name)}${self ? ' (you)' : ''}</b><small>${esc(u.email)}</small></div>
+          <span class="tag ${u.active ? '' : 'off'}">${u.active ? esc(ROLE[u.role] || u.role) : 'Turned off'}</span></div>
+        ${self || lockedOwner ? '' : `<div class="top2">
+          <select data-urole="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${Object.entries(ROLE).filter(([k]) => k !== 'owner' || me.role === 'owner').map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <button type="button" class="btn" data-uactive="${esc(u.id)}">${u.active ? 'Turn off login' : 'Turn on login'}</button>
+          <button type="button" class="btn" data-upass="${esc(u.id)}">Reset password</button>
+          <button type="button" class="btn danger" data-udel="${esc(u.id)}">${teamConfirm === u.id ? 'Tap again to delete' : 'Delete user'}</button>
+        </div>`}</div>`;
+    }).join('');
+  }
+  async function teamCall(path, opts, okMsg) {
+    try { await window.SiteLogBackend.api(path, opts); if (okMsg) toast(okMsg); } catch (err) { toast(err.message || 'That change could not be saved.'); }
+    await loadTeam();
+  }
+  $('#mTeam').addEventListener('click', () => { closeMenu(); teamConfirm = null; $('#userList').innerHTML = '<p class="hint">Loading…</p>'; $('#teamDlg').showModal(); loadTeam(); });
+  $('#teamClose').addEventListener('click', () => $('#teamDlg').close());
+  $('#orgSave').addEventListener('click', () => teamCall('org', { method: 'PATCH', body: { name: $('#orgName').value } }, 'Company name saved').then(() => { S.user.org_name = $('#orgName').value.trim(); renderAccount(); }));
+  $('#userList').addEventListener('change', (e) => { const id = e.target.dataset.urole; if (id) teamCall('users/' + id, { method: 'PATCH', body: { role: e.target.value } }, 'Role changed'); });
+  $('#userList').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.uactive) { const u = teamUsers.find(x => x.id === b.dataset.uactive); teamCall('users/' + u.id, { method: 'PATCH', body: { active: !u.active } }, u.active ? 'Login turned off' : 'Login turned on'); }
+    if (b.dataset.upass) {
+      const row = b.closest('.urow'); if (row.querySelector('.pwrow')) return;
+      row.insertAdjacentHTML('beforeend', `<div class="top2 pwrow"><input type="text" autocomplete="off" placeholder="New temporary password (10+ characters)" style="flex:1;min-width:180px"><button type="button" class="btn primary" data-upset="${esc(b.dataset.upass)}">Set password</button></div>`);
+      row.querySelector('.pwrow input').focus();
+    }
+    if (b.dataset.upset) { const v = b.closest('.pwrow').querySelector('input').value; teamCall('users/' + b.dataset.upset, { method: 'PATCH', body: { password: v } }, 'Password reset. Give them the new password.'); }
+    if (b.dataset.udel) {
+      if (teamConfirm !== b.dataset.udel) { teamConfirm = b.dataset.udel; renderTeam(); setTimeout(() => { if (teamConfirm === b.dataset.udel) { teamConfirm = null; renderTeam(); } }, 5000); return; }
+      teamConfirm = null; teamCall('users/' + b.dataset.udel, { method: 'DELETE' }, 'User deleted');
+    }
+  });
+  $('#nuAdd').addEventListener('click', async () => {
+    const body = { name: $('#nuName').value.trim(), email: $('#nuEmail').value.trim(), password: $('#nuPass').value, role: $('#nuRole').value };
+    try { await window.SiteLogBackend.api('users', { method: 'POST', body }); toast('User added'); ['#nuName', '#nuEmail', '#nuPass'].forEach(x => $(x).value = ''); $('#nuRole').value = 'member'; }
+    catch (err) { toast(err.message || "Couldn't add that user."); }
+    loadTeam();
+  });
 
   // ---------- events
   document.addEventListener('click', (e) => {
@@ -617,7 +922,7 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
     const a = el.dataset.act;
     if (a === 'close' && (e.target === el || el.tagName === 'BUTTON')) { flushDrawer(); S.openTask = null; renderDrawer(); }
     if (a === 'closeviewer' && (e.target === el || el.tagName === 'BUTTON')) { S.viewer = null; viewToken++; renderViewer(); }
-    if (a === 'import') { $('#importText').value = ''; $('#importFile').value = ''; $('#importDlg').showModal(); }
+    if (a === 'import') { S.importTarget = null; $('#importText').value = ''; $('#importFile').value = ''; $('#importDlg').showModal(); }
     if (a === 'newjob') openJobDlg();
   });
   document.addEventListener('keydown', (e) => { if (S.viewer && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { navViewer(e.key === 'ArrowLeft' ? -1 : 1); return; } if (e.key === 'Escape') { if (S.viewer) { S.viewer = null; viewToken++; renderViewer(); } else if (S.openTask) { flushDrawer(); S.openTask = null; renderDrawer(); } } });
@@ -646,12 +951,13 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
   function flushDrawer() { const n = $('#fNotes'), w = $('#fWho'), ti = $('#fTitle'), de = $('#fDetail'); if (S.openTask && S.canWrite) { if (n) saveField(S.openTask, 'notes', n.value); if (w) saveField(S.openTask, 'who', w.value.trim()); if (ti && ti.value.trim()) saveField(S.openTask, 'title', ti.value.trim()); if (de) saveField(S.openTask, 'detail', de.value.trim()); } }
   $('#job').addEventListener('change', (e) => { S.jobId = e.target.value; save('sitelog.job', S.jobId); S.openTask = null; render(); });
   $('#newJobBtn').addEventListener('click', openJobDlg);
-  function openJobDlg() { if (!S.canWrite) { toast("You don't have edit access."); return; } $('#jobForm').reset(); $('#jobDlg').showModal(); }
-  $('#jobCancel').addEventListener('click', () => $('#jobDlg').close());
-  $('#jobForm').addEventListener('submit', async (e) => { e.preventDefault(); const n = $('#jobName').value.trim(); if (!n) return; $('#jobDlg').close(); try { await createJob(n, $('#jobAddr').value.trim(), $('#jobCopy').checked); toast('Job created'); } catch (err) { toast("Couldn't create the job."); } });
   $('#importCancel').addEventListener('click', () => $('#importDlg').close());
   $('#importFile').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (f) $('#importText').value = await f.text(); });
-  $('#importForm').addEventListener('submit', async (e) => { e.preventDefault(); const items = parseImport($('#importText').value); $('#importDlg').close(); try { await importTasks(items); } catch (err) { toast("Couldn't import those tasks."); } });
+  $('#importForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const items = parseImport($('#importText').value); $('#importDlg').close();
+    if (S.importTarget === 'builder') { S.importTarget = null; importIntoBuilder(items); return; }
+    try { await importTasks(items); } catch (err) { toast("Couldn't import those tasks."); }
+  });
 
   document.addEventListener('dblclick', (e) => {
     if (e.target.closest('video')) return;
@@ -671,7 +977,7 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
   }
   // Self-hosted: sign in against this server's API.
   function showLogin(needsSetup, msg) {
-    S.db = null; $('#pAddr').textContent = 'Signed out'; $('#signOutBtn').hidden = true;
+    S.db = null; S.user = null; $('#pAddr').textContent = 'Signed out'; renderAccount(); $('#editJobBtn').hidden = true;
     document.querySelectorAll('.drawer,.viewer').forEach(e => e.remove());
     const main = $('#main');
     if (needsSetup) { main.innerHTML = `<div class="panel empty"><h2>Almost ready</h2><p>Site Log isn't set up on this server yet.</p><a class="btn primary" href="setup.php">Run setup</a></div>`; return; }
@@ -691,7 +997,7 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
   function signedIn(user) {
     const B = window.SiteLogBackend;
     S.user = user; S.db = B.db; S.assets = B.assets; S.downloads = B.downloads; S.canWrite = true;
-    const so = $('#signOutBtn'); so.hidden = false; so.title = 'Signed in as ' + (user.name || user.email) + '. Sign out';
+    renderAccount();
     $('#main').innerHTML = '<div class="notice" id="status">Loading your jobs…</div>';
     render();
     if (!subscribed) { subscribed = true; subscribe(B.db); }
@@ -699,7 +1005,6 @@ dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospa
   async function startSelfHosted() {
     const B = window.SiteLogBackend; S.selfHosted = true;
     window.addEventListener('sitelog:signedout', () => { if (S.db) showLogin(false, 'You were signed out. Sign in again.'); });
-    $('#signOutBtn').addEventListener('click', async () => { try { await B.logout(); } catch (e) {} location.reload(); });
     try { const me = await B.me(); if (!me || !me.user) throw Object.assign(new Error('The server check did not return a user.'), { code: 'not_api', status: 200 }); signedIn(me.user); }
     catch (e) {
       if (e.status === 401) showLogin(!!e.data?.needsSetup);

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Shared start-up for every PHP entry point (api/index.php, setup.php).
 
-const SITELOG_VERSION = '2.0.1';
+const SITELOG_VERSION = '2.1.0';
 define('SITELOG_ROOT', dirname(__DIR__));
 
 $configFile = SITELOG_ROOT . '/config.php';
@@ -25,6 +25,7 @@ require __DIR__ . '/src/Db.php';
 require __DIR__ . '/src/Auth.php';
 require __DIR__ . '/src/Resources.php';
 require __DIR__ . '/src/Files.php';
+require __DIR__ . '/src/Templates.php';
 
 function data_dir(): string
 {

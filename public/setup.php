@@ -48,10 +48,14 @@ if ($dataOk && $ok && $users === 0 && ($_SERVER['REQUEST_METHOD'] ?? '') === 'PO
         }
         $pdo = Db::get();
         $pdo->beginTransaction();
-        $owner = Auth::createUser((string) ($_POST['name'] ?? ''), (string) ($_POST['email'] ?? ''), (string) ($_POST['password'] ?? ''), 'owner');
+        $orgId = 'org-default'; // created by migration 002
+        $pdo->prepare('UPDATE organizations SET name = ?, updated_at = ? WHERE id = ?')
+            ->execute([trim((string) ($_POST['company'] ?? '')) ?: 'My Company', now_iso(), $orgId]);
+        $owner = Auth::createUser((string) ($_POST['name'] ?? ''), (string) ($_POST['email'] ?? ''), (string) ($_POST['password'] ?? ''), 'owner', $orgId);
+        $owner['org_id'] = $orgId;
         if (!empty($_POST['seed'])) {
             $seed = json_decode((string) file_get_contents(SITELOG_ROOT . '/task-lists/6129-basement-suite.json'), true);
-            $job = $seed['job'];
+            $job = $seed['job'] + ['jobType' => 'builtin:basement-legal-suite'];
             Resources::put('jobs', $job['id'], $job, $owner);
             foreach ($seed['tasks'] as $t) {
                 Resources::put('tasks', $t['id'], $t, $owner);
@@ -106,6 +110,7 @@ small{color:var(--muted)}
   <?php if ($ok && $dataOk): ?>
   <form method="post" class="card" autocomplete="on">
     <input type="hidden" name="token" value="<?= $h($token) ?>">
+    <label for="company">Company name</label><input type="text" id="company" name="company" required value="<?= $h($_POST['company'] ?? '') ?>">
     <label for="name">Your name</label><input type="text" id="name" name="name" required value="<?= $h($_POST['name'] ?? '') ?>">
     <label for="email">Email (your login)</label><input type="email" id="email" name="email" required autocomplete="username" value="<?= $h($_POST['email'] ?? '') ?>">
     <label for="password">Password (10+ characters)</label><input type="password" id="password" name="password" required minlength="10" autocomplete="new-password">

@@ -1,0 +1,96 @@
+{
+ "key": "electrical-service-upgrade",
+ "name": "Electrical service upgrade",
+ "description": "Upgrade the main service and panel (e.g. 100 A to 200 A).",
+ "stages": [
+  {
+   "name": "Planning",
+   "tasks": [
+    {
+     "title": "Load calculation",
+     "who": "Electrician"
+    },
+    {
+     "title": "Utility service request / work order",
+     "who": "Electrician"
+    },
+    {
+     "title": "Electrical permit",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Utility work",
+   "tasks": [
+    {
+     "title": "Utility locates",
+     "who": "Utility"
+    },
+    {
+     "title": "Transformer / pedestal work",
+     "who": "Utility"
+    },
+    {
+     "title": "Underground or overhead service cable",
+     "who": "Electrician / utility"
+    }
+   ]
+  },
+  {
+   "name": "Panel change",
+   "tasks": [
+    {
+     "title": "Book disconnect with the utility",
+     "who": "Electrician"
+    },
+    {
+     "title": "Replace meter base (if needed)",
+     "who": "Electrician"
+    },
+    {
+     "title": "Install new main panel",
+     "who": "Electrician"
+    },
+    {
+     "title": "Move and label circuits",
+     "who": "Electrician"
+    },
+    {
+     "title": "Grounding and bonding",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Inspection and reconnect",
+   "tasks": [
+    {
+     "title": "Service inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Utility reconnect",
+     "who": "Utility"
+    },
+    {
+     "title": "Test all circuits",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Panel directory",
+     "who": "Electrician"
+    },
+    {
+     "title": "Invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

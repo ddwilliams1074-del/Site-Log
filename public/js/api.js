@@ -52,7 +52,7 @@
       if (e.status !== 401) s.listeners.forEach(l => l.error && l.error(e));
     }
   }
-  function refreshAll() { subs.forEach((_, n) => refresh(n)); }
+  function refreshAll() { return Promise.all([...subs.keys()].map(n => refresh(n))); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAll(); });
   window.addEventListener('focus', refreshAll);
 
@@ -107,6 +107,7 @@
 
   window.SiteLogBackend = {
     selfHosted: true,
+    refresh: refreshAll,
     api, newId, db, assets, downloads, ApiError,
     me: () => api('auth/me'),
     login: (email, password) => api('auth/login', { method: 'POST', body: { email, password } }),

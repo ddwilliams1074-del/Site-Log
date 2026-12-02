@@ -75,6 +75,10 @@ All routes are `api/?r=...` and need a signed-in session. Requests that change d
 | `<type>/<id>` | GET, PUT (create or update), PATCH, DELETE |
 | `files` | POST multipart `file` and `name` |
 | `files/<id>` | GET (`&download=1` to save), DELETE |
-| `users`, `users/<id>` | GET, POST, PATCH (owner or admin) |
+| `auth/password` | POST {current, new} |
+| `org` | GET, PATCH (owner or admin) |
+| `users`, `users/<id>` | GET, POST, PATCH, DELETE (owner or admin) |
+| `templates`, `templates/<id>` | GET, POST, DELETE (job types) |
+| `jobs/new` | POST (job and all its tasks) |
 
 Deleting a job or task also deletes its attachments and their stored files.

@@ -1,0 +1,134 @@
+{
+ "key": "kitchen-renovation",
+ "name": "Kitchen renovation",
+ "description": "Cabinets, counters, plumbing, electrical and finishes.",
+ "stages": [
+  {
+   "name": "Planning",
+   "tasks": [
+    {
+     "title": "Design and layout",
+     "who": "Client"
+    },
+    {
+     "title": "Selections (cabinets, counters, appliances)",
+     "who": "Client"
+    },
+    {
+     "title": "Permits",
+     "who": "Owner"
+    },
+    {
+     "title": "Order cabinets (long lead)",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Demo",
+   "tasks": [
+    {
+     "title": "Remove cabinets and counters",
+     "who": "Crew"
+    },
+    {
+     "title": "Remove flooring / drywall as needed",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Rough-ins",
+   "tasks": [
+    {
+     "title": "Plumbing rough-in",
+     "who": "Plumber"
+    },
+    {
+     "title": "Electrical rough-in (circuits, lighting)",
+     "who": "Electrician"
+    },
+    {
+     "title": "Range hood duct",
+     "who": "HVAC"
+    },
+    {
+     "title": "Rough-in inspections",
+     "who": "Inspector"
+    }
+   ]
+  },
+  {
+   "name": "Walls and floors",
+   "tasks": [
+    {
+     "title": "Drywall and paint",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Flooring",
+     "who": "Flooring"
+    }
+   ]
+  },
+  {
+   "name": "Cabinets and counters",
+   "tasks": [
+    {
+     "title": "Install cabinets",
+     "who": "Installer"
+    },
+    {
+     "title": "Template counters",
+     "who": "Fabricator"
+    },
+    {
+     "title": "Install counters",
+     "who": "Fabricator"
+    },
+    {
+     "title": "Backsplash",
+     "who": "Tile setter"
+    }
+   ]
+  },
+  {
+   "name": "Finish",
+   "tasks": [
+    {
+     "title": "Sink, faucet, dishwasher",
+     "who": "Plumber"
+    },
+    {
+     "title": "Outlets, lights, under-cabinet",
+     "who": "Electrician"
+    },
+    {
+     "title": "Appliances",
+     "who": "Crew"
+    },
+    {
+     "title": "Hardware and trim",
+     "who": "Installer"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Final inspections",
+     "who": "Inspector"
+    },
+    {
+     "title": "Walk-through",
+     "who": "Owner"
+    },
+    {
+     "title": "Invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

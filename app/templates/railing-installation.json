@@ -1,0 +1,109 @@
+{
+ "key": "railing-installation",
+ "name": "Railing installation",
+ "description": "Aluminum, glass or wood railings for decks, stairs and landings.",
+ "stages": [
+  {
+   "name": "Measure and quote",
+   "tasks": [
+    {
+     "title": "Site measure",
+     "who": "Estimator"
+    },
+    {
+     "title": "Confirm code height and spacing",
+     "who": "Estimator"
+    },
+    {
+     "title": "Choose style, colour and glass",
+     "who": "Client"
+    },
+    {
+     "title": "Quote and deposit",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Order and fabricate",
+   "tasks": [
+    {
+     "title": "Shop drawings",
+     "who": "Estimator"
+    },
+    {
+     "title": "Order material / glass",
+     "who": "Owner"
+    },
+    {
+     "title": "Fabricate and powder coat",
+     "who": "Shop"
+    }
+   ]
+  },
+  {
+   "name": "Prep",
+   "tasks": [
+    {
+     "title": "Check deck / stair framing for blocking",
+     "who": "Installer"
+    },
+    {
+     "title": "Confirm post locations",
+     "who": "Installer"
+    }
+   ]
+  },
+  {
+   "name": "Install",
+   "tasks": [
+    {
+     "title": "Mount posts (surface or fascia)",
+     "who": "Installer"
+    },
+    {
+     "title": "Install top and bottom rails",
+     "who": "Installer"
+    },
+    {
+     "title": "Install pickets or glass panels",
+     "who": "Installer"
+    },
+    {
+     "title": "Install gates (if any)",
+     "who": "Installer"
+    }
+   ]
+  },
+  {
+   "name": "Check",
+   "tasks": [
+    {
+     "title": "Check height, spacing and load",
+     "who": "Installer"
+    },
+    {
+     "title": "Seal fasteners and touch up",
+     "who": "Installer"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Cleanup",
+     "who": "Installer"
+    },
+    {
+     "title": "Walk-through and photos",
+     "who": "Owner"
+    },
+    {
+     "title": "Invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}
