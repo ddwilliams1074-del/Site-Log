@@ -16,6 +16,7 @@ Special logic gets its own route in `public/api/index.php`. Examples are PDF quo
 | Companies (organizations) | Done (2.1). Every record belongs to a company; billing columns (`plan`, `status`, `seat_limit`, Stripe ids) are ready. |
 | Job types | Done (2.1). 10 built-in types in `app/templates/`, saved custom types, stage builder in the New job box. |
 | Delete a job | Done (2.1). Removes its tasks, photos and unused files. |
+| Confirmation boxes | Done (2.2). One message box for every confirm (red Delete button), result (OK) and upload ("please wait", then "Upload completed"). |
 | Clients table and `jobs.clientId` | Database and API done. No screen yet. |
 | Stored files reusable by any feature | Done (`files` table). |
 | Phone install (home-screen app) | Done. |

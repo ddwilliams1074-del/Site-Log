@@ -42,10 +42,15 @@
 
   // ----- live collections: fetched on subscribe, after every write, on focus, and every 15 s
   const subs = new Map(); // name -> {listeners:Set, timer}
+  // Requests can finish out of order (a slow 15 s poll finishing after a fresh upload's refresh),
+  // so only the newest answer is applied; an older one never hides a file that was just added.
   async function refresh(name) {
     const s = subs.get(name); if (!s) return;
+    const seq = s.seq = (s.seq || 0) + 1;
     try {
       const rows = await api(encodeURIComponent(name));
+      if (seq < (s.applied || 0)) return;
+      s.applied = seq;
       const snap = { docs: rows.map(r => { const { id, ...rest } = r; return { id, data: () => rest }; }), metadata: { fromCache: false } };
       s.listeners.forEach(l => { try { l.next(snap); } catch (e) { console.error(e); } });
     } catch (e) {
@@ -58,7 +63,7 @@
 
   function docRef(name, id) {
     const path = encodeURIComponent(name) + '/' + encodeURIComponent(id);
-    const after = (p) => p.then(r => { refresh(name); return r; }, e => { refresh(name); throw e; });
+    const after = (p) => p.then(async r => { await refresh(name); return r; }, e => { refresh(name); throw e; });
     return {
       id,
       get: () => api(path),

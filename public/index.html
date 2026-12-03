@@ -45,7 +45,18 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 :root[data-theme="dark"] .btn.primary{color:#0b1220}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0b1220}}
 .btn.ghost{border-color:transparent;background:transparent}
-.btn.danger{color:var(--danger)}
+.btn.danger{background:#c62828;border-color:#c62828;color:#fff}
+.btn.danger:hover{background:#a51f1f;border-color:#a51f1f}
+.photo .pfoot button.pdel{background:#c62828;color:#fff;border-radius:6px;padding:3px 8px;font-weight:600}
+.photo .pacts button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;color:var(--ink)}
+dialog.msg{width:min(400px,calc(100% - 32px))}
+.msgbody{padding:20px;display:grid;gap:12px;text-align:center}
+.msgbody p{margin:0;color:var(--muted);white-space:pre-line}
+.msgbody .dlgact{justify-content:center}
+.msgbody .btn{min-width:110px;justify-content:center;padding:10px 16px}
+.spin{width:36px;height:36px;margin:4px auto 0;border:4px solid var(--line);border-top-color:var(--chalk);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msgicon{font-size:34px;line-height:1}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .progress{padding-block:0 12px;display:grid;gap:6px}
 .pmeta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
@@ -294,8 +305,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     <div class="dangerzone">
       <h4>Delete this job</h4>
       <p class="hint" id="ejDelInfo"></p>
-      <label class="plain"><input type="checkbox" id="ejDelOk"> Yes, delete this job and everything in it. This can't be undone.</label>
-      <div><button class="btn danger" type="button" id="ejDelete" disabled>Delete job</button></div>
+      <div><button class="btn danger" type="button" id="ejDelete">Delete job</button></div>
     </div>
   </form>
 </dialog>
@@ -331,11 +341,46 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
   </form>
 </dialog>
 
+<dialog id="msgDlg" class="msg" aria-live="polite">
+  <div class="msgbody">
+    <div class="spin" id="msgSpin" hidden></div>
+    <div class="msgicon" id="msgIcon" hidden></div>
+    <h3 id="msgTitle"></h3>
+    <p id="msgText"></p>
+    <div class="dlgact" id="msgBtns"><button class="btn" type="button" id="msgCancel">Cancel</button><button class="btn primary" type="button" id="msgOk">OK</button></div>
+  </div>
+</dialog>
+<input id="camIn" type="file" accept="image/*" capture="environment" hidden>
+<input id="upIn" type="file" multiple hidden>
+<input id="repIn" type="file" hidden>
+
 <script src="js/api.js"></script>
 <script>
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // ---------- message box: confirm (Cancel + red button), notice (OK), and "please wait" (no buttons)
+  // One dialog for every confirmation and result in the app.
+  const MSG = { done: null, busy: false };
+  function msgBox({ title, text = '', ok = 'OK', cancel = null, danger = false, busy = false, icon = '' }) {
+    const d = $('#msgDlg');
+    if (MSG.done) { const f = MSG.done; MSG.done = null; f(false); }
+    MSG.busy = busy;
+    $('#msgTitle').textContent = title; $('#msgText').textContent = text; $('#msgText').hidden = !text;
+    $('#msgSpin').hidden = !busy; $('#msgIcon').hidden = !icon; $('#msgIcon').textContent = icon;
+    $('#msgBtns').hidden = busy;
+    $('#msgCancel').hidden = !cancel; $('#msgCancel').textContent = cancel || 'Cancel';
+    const o = $('#msgOk'); o.textContent = ok; o.className = 'btn ' + (danger ? 'danger' : 'primary');
+    if (!d.open) d.showModal(); else { d.close(); d.showModal(); }
+    if (!busy) setTimeout(() => (cancel ? $('#msgCancel') : o).focus(), 0);
+    return new Promise(res => { MSG.done = res; });
+  }
+  function msgClose(result = false) { const d = $('#msgDlg'); MSG.busy = false; if (d.open) d.close(); if (MSG.done) { const f = MSG.done; MSG.done = null; f(result); } }
+  const notice = (title, text = '', icon = '✅') => msgBox({ title, text, icon });
+  const problem = (title, text = '') => msgBox({ title, text, icon: '⚠️' });
+  const askDelete = (title, text, ok = 'Delete') => msgBox({ title, text, ok, cancel: 'Cancel', danger: true });
+  const pleaseWait = (title, text = 'Please wait…') => { msgBox({ title, text, busy: true }); };
+  const waitText = (text) => { $('#msgText').textContent = text; $('#msgText').hidden = !text; };
   const S = { db: null, assets: null, jobs: [], tasks: [], photos: [], jobId: null, filter: 'all', q: '', open: new Set(), openTask: null, viewer: null, selfHosted: false, user: null, loaded: { jobs: false, tasks: false, photos: false }, canWrite: true };
   try { S.jobId = localStorage.getItem('sitelog.job'); S.filter = localStorage.getItem('sitelog.filter') || 'all'; } catch (e) {}
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -438,6 +483,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     document.querySelectorAll('.scrim,.drawer').forEach(e => e.remove());
     const t = S.tasks.find(x => x.id === S.openTask);
     if (!t) return;
+    $('#upIn').accept = ACCEPT();
     const writable = S.canWrite;
     const ph = S.photos.filter(p => p.taskId === t.id).sort((a, b) => String(a.takenAt).localeCompare(String(b.takenAt)));
     const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.dataset.act = 'close';
@@ -449,21 +495,20 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
       ${t.tip ? `<div class="tip">${esc(t.tip)}</div>` : ''}
       <div class="field"><label>Photos &amp; files (${ph.length})</label>
         ${S.assets && writable ? `<div class="camrow"><label class="btn primary" for="camIn">📷 Take photo</label><label class="btn" for="upIn">📎 Upload photos or files</label></div>
-        <input id="camIn" type="file" accept="image/*" capture="environment" hidden><input id="upIn" type="file" accept="${ACCEPT()}" multiple hidden>
         <div class="tdet">${S.selfHosted ? 'Photos, PDFs, videos, Word, Excel, text and CSV files.' : 'Photos, PDFs, videos (MP4/WebM) and text or CSV files, up to 20 MB each. Save Word or Excel files as PDF first.'}</div>
         <div class="upl" id="upl" hidden></div>` : ''}
         ${ph.length ? `<div class="photos">${ph.map(p => `<div class="photo">${p.kind === 'file' ? fileCard(p) : `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Task photo')}" data-view="${esc(p.id)}" loading="lazy">`}
           ${writable ? `${p.kind === 'file' ? `<input value="${esc(p.name)}" placeholder="File name" data-fname="${esc(p.id)}" aria-label="File name">` : ''}<input value="${esc(p.caption)}" placeholder="Add a caption" data-cap="${esc(p.id)}" aria-label="Caption">
           <select data-move="${esc(p.id)}" aria-label="Move to another task">${moveOptions(t.id)}</select>
-          <div class="pacts"><label>Replace<input type="file" data-replace="${esc(p.id)}" accept="${ACCEPT()}" hidden></label></div>` : (p.caption ? `<span class="tdet">${esc(p.caption)}</span>` : '')}
-          <div class="pfoot"><span>${esc(fmtDate(p.takenAt))}</span>${writable ? `<button data-delphoto="${esc(p.id)}">${S.confirmDel === p.id ? 'Tap again to delete' : 'Delete'}</button>` : ''}</div></div>`).join('')}</div>` : '<p class="tdet" style="margin:0">No photos or files yet.</p>'}
+          <div class="pacts"><button type="button" data-replace="${esc(p.id)}">Replace</button></div>` : (p.caption ? `<span class="tdet">${esc(p.caption)}</span>` : '')}
+          <div class="pfoot"><span>${esc(fmtDate(p.takenAt))}</span>${writable ? `<button type="button" class="pdel" data-delphoto="${esc(p.id)}">Delete</button>` : ''}</div></div>`).join('')}</div>` : '<p class="tdet" style="margin:0">No photos or files yet.</p>'}
       </div>
       <div class="row2">
         <div class="field"><label for="fWho">Who</label><input id="fWho" value="${esc(t.who)}" ${writable ? '' : 'readonly'}></div>
         <div class="field"><label for="fDate">Date done</label><input id="fDate" type="date" value="${t.doneAt ? esc(String(t.doneAt).slice(0, 10)) : ''}" ${writable ? '' : 'readonly'}></div>
       </div>
       <div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Inspection results, measurements, who you spoke to…" ${writable ? '' : 'readonly'}>${esc(t.notes)}</textarea></div>
-      ${writable ? `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn danger" data-deltask="${esc(t.id)}">${S.confirmDelTask === t.id ? 'Tap again to delete task' : 'Delete task'}</button><button class="btn primary" data-act="close">Done</button></div>` : ''}
+      ${writable ? `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn danger" data-deltask="${esc(t.id)}">Delete task</button><button class="btn primary" data-act="close">Done</button></div>` : ''}
     </div>`;
     document.body.append(scrim, d);
   }
@@ -486,16 +531,17 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
   async function replaceAttachment(pid, file) {
     const p = S.photos.find(x => x.id === pid); if (!p || !file || !S.assets) return;
     const ty = typeOfFile(file);
-    if (!okFileType(ty)) { toast(SKIP_MSG()); return; }
+    if (!okFileType(ty)) { problem("That file can't be added", SKIP_MSG()); return; }
     const isImg = ty.startsWith('image/') && ty !== 'image/svg+xml';
-    toast('Replacing…');
+    pleaseWait('File uploading', 'Replacing the file. Please wait…');
     try {
       const blob = isImg ? await shrink(file) : (file.type === ty ? file : new Blob([file], { type: ty }));
       const a = await S.assets.upload(blob, uploadName(file, blob));
       await S.db.doc('photos/' + pid).update({ assetId: a.id, url: a.url, kind: isImg ? 'image' : 'file', name: uploadName(file, blob) || p.name || 'file', contentType: a.contentType || ty, size: a.sizeBytes || file.size || 0, takenAt: new Date().toISOString() });
       if (p.assetId) S.assets.delete(p.assetId).catch(() => {});
-      toast('Replaced');
-    } catch (e) { toast(e?.code === 'too_large' ? (S.selfHosted ? (e.message || 'That file is too large.') : 'That file is over 20 MB.') : e?.code === 'unsupported_type' ? (e.message || SKIP_MSG()) : "Couldn't replace that file."); }
+      try { await window.SiteLogBackend?.refresh?.(); } catch (e) {}
+      notice('Upload completed', 'The file was replaced.');
+    } catch (e) { problem("Couldn't replace that file", e?.code === 'too_large' ? (S.selfHosted ? (e.message || 'That file is too large.') : 'That file is over 20 MB.') : e?.code === 'unsupported_type' ? (e.message || SKIP_MSG()) : 'Check your connection and try again.'); }
   }
   function fileCard(p) {
     const ext = (String(p.name || '').split('.').pop() || 'file').slice(0, 4).toUpperCase();
@@ -633,32 +679,49 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     const t = S.tasks.find(x => x.id === S.openTask); if (!t || !S.assets) return;
     const typeOf = typeOfFile, okType = okFileType;
     const all = [...files], list = all.filter(f => okType(typeOf(f)));
-    if (list.length < all.length) toast(S.selfHosted ? 'Some files were skipped because their type isn\'t supported.' : "Some files were skipped. Save Word or Excel files as PDF, then upload.");
-    if (!list.length) return;
+    const skipped = all.length - list.length, fails = [];
+    const skipMsg = skipped ? (S.selfHosted ? `${skipped} file${skipped === 1 ? ' was' : 's were'} skipped because that type of file isn't supported.` : `${skipped} file${skipped === 1 ? ' was' : 's were'} skipped. Save Word or Excel files as PDF, then upload.`) : '';
+    if (!list.length) { problem('Nothing was uploaded', skipMsg); return; }
+    const label = list.length === 1 ? (list[0].type.startsWith('image/') ? 'Photo' : 'File') : 'Files';
+    pleaseWait(`${label} uploading`, list.length > 1 ? `Uploading 1 of ${list.length}. Please wait…` : 'Please wait. Keep this screen open until it finishes.');
     for (let i = 0; i < list.length; i++) {
-      const u = $('#upl'); if (u) { u.hidden = false; u.textContent = `Uploading ${i + 1} of ${list.length}…`; }
+      if (list.length > 1) waitText(`Uploading ${i + 1} of ${list.length}. Please wait…`);
       try {
         const f = list[i], ty = typeOf(f), isImg = ty.startsWith('image/') && ty !== 'image/svg+xml';
         const blob = isImg ? await shrink(f) : (f.type === ty ? f : new Blob([f], { type: ty }));
         const a = await S.assets.upload(blob, uploadName(f, blob));
         await S.db.collection('photos').doc().set({ jobId: t.jobId, taskId: t.id, assetId: a.id, url: a.url, caption: '', takenAt: new Date().toISOString(), kind: isImg ? 'image' : 'file', name: uploadName(f, blob), contentType: a.contentType || ty, size: a.sizeBytes || f.size || 0 });
       } catch (e) {
-        toast(e?.code === 'quota_or_state' ? 'Photo storage is full. Delete some photos first.' : e?.code === 'too_large' ? (S.selfHosted ? (e.message || 'That file is too large.') : 'That photo is too large.') : e?.code === 'not_signed_in' ? 'You were signed out. Sign in again.' : e?.code === 'unsupported_type' ? "That file type isn't supported. Use a JPG or PNG photo." : e?.code === 'rate_limited' ? 'Too many uploads at once. Wait a moment and try again.' : "Couldn't upload that photo.");
+        fails.push(list[i].name + ': ' + (e?.code === 'quota_or_state' ? 'Photo storage is full. Delete some photos first.' : e?.code === 'too_large' ? (S.selfHosted ? (e.message || 'That file is too large.') : 'That photo is too large.') : e?.code === 'not_signed_in' ? 'You were signed out. Sign in again.' : e?.code === 'unsupported_type' ? "That file type isn't supported. Use a JPG or PNG photo." : e?.code === 'rate_limited' ? 'Too many uploads at once. Wait a moment and try again.' : e?.code === 'offline' ? 'No connection to the server.' : "Couldn't upload it."));
       }
     }
-    const u = $('#upl'); if (u) u.hidden = true;
-    toast(list.length > 1 ? `${list.length} items added` : 'Added');
+    try { await window.SiteLogBackend?.refresh?.(); } catch (e) {}
+    const ok = list.length - fails.length, extra = [skipMsg, ...fails].filter(Boolean).join('\n');
+    if (!ok) { problem('Upload failed', extra); return; }
+    notice('Upload completed', `${ok} ${ok === 1 ? label.toLowerCase().replace(/s$/, '') : 'files'} added to "${t.title}".` + (extra ? '\n\nNot added:\n' + extra : ''));
   }
+  const what = (p) => p.kind === 'file' ? 'file' : 'photo';
   async function deletePhoto(id) {
     const p = S.photos.find(x => x.id === id); if (!p) return;
-    try { await S.db.doc('photos/' + id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {}); toast('Deleted'); }
-    catch (e) { toast("Couldn't delete that photo."); }
+    if (!await askDelete(`Delete this ${what(p)}?`, (p.kind === 'file' && p.name ? `"${p.name}" ` : `This ${what(p)} `) + "will be removed from the task. This can't be undone.")) return;
+    pleaseWait(`Deleting ${what(p)}`);
+    try {
+      await S.db.doc('photos/' + id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {});
+      await window.SiteLogBackend?.refresh?.();
+      notice(what(p) === 'file' ? 'File deleted' : 'Photo deleted');
+    } catch (e) { problem(`Couldn't delete that ${what(p)}`, 'Check your connection and try again.'); }
   }
   async function deleteTask(id) {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const np = S.photos.filter(x => x.taskId === id).length;
+    if (!await askDelete('Delete this task?', `"${t.title}"` + (np ? ` and its ${np} photo${np === 1 ? '' : 's'} / file${np === 1 ? '' : 's'}` : '') + " will be deleted. This can't be undone.", 'Delete task')) return;
+    pleaseWait('Deleting task');
     try {
       for (const p of S.photos.filter(x => x.taskId === id)) { await S.db.doc('photos/' + p.id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {}); }
-      await taskRef(id).delete(); S.openTask = null; toast('Task deleted'); render();
-    } catch (e) { toast("Couldn't delete that task."); }
+      await taskRef(id).delete(); S.openTask = null; render();
+      await window.SiteLogBackend?.refresh?.();
+      notice('Task deleted', `"${t.title}" was deleted.`);
+    } catch (e) { problem("Couldn't delete that task", 'Check your connection and try again.'); }
   }
   function parseImport(text) {
     const out = []; let stage = 'Imported tasks';
@@ -688,7 +751,8 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
       const order = counters.get(it.stage) + 1; counters.set(it.stage, order);
       await S.db.collection('tasks').doc().set({ jobId: S.jobId, stage: it.stage, stageOrder: stageOrder.get(it.stage), order, title: it.title, detail: it.detail, who: it.who, tip: '', notes: '', done: false, doneAt: null });
     }
-    toast(`Added ${items.length} task${items.length > 1 ? 's' : ''}`);
+    try { await window.SiteLogBackend?.refresh?.(); } catch (e) {}
+    notice('Tasks imported', `Added ${items.length} task${items.length > 1 ? 's' : ''} to this job.`);
   }
 
 
@@ -743,19 +807,15 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     else { const t = (S.templates || []).find(x => x.id === v); if (!t) return; draft = stagesToDraft(t.stages); $('#jobTypeHint').textContent = (t.description ? t.description + ' ' : '') + `${t.stages.length} stages. Change anything below before you create the job.`; }
     renderDraft();
   }
-  $('#jobType').addEventListener('change', (e) => {
-    const hasWork = draft.some(d => d.text.trim());
-    if (hasWork && S.lastType !== undefined && !confirmReplace()) { e.target.value = S.lastType; return; }
-    S.lastType = e.target.value; pickType(e.target.value);
+  $('#jobType').addEventListener('change', async (e) => {
+    const v = e.target.value, hasWork = draft.some(d => d.text.trim());
+    if (hasWork && S.lastType !== undefined) {
+      e.target.value = S.lastType;
+      if (!await msgBox({ title: 'Replace the stages?', text: 'The stages and tasks below will be replaced with the ones for the job type you picked.', ok: 'Replace', cancel: 'Cancel', danger: true })) return;
+      e.target.value = v;
+    }
+    S.lastType = v; pickType(v);
   });
-  // Replacing typed stages needs a second pick of the same type within 4 s (no browser pop-ups).
-  let replaceArmed = null;
-  function confirmReplace() {
-    const v = $('#jobType').value;
-    if (replaceArmed === v) { replaceArmed = null; return true; }
-    replaceArmed = v; setTimeout(() => { if (replaceArmed === v) replaceArmed = null; }, 4000);
-    toast('This replaces the stages below. Pick it again to confirm.'); return false;
-  }
   $('#stageList').addEventListener('input', (e) => {
     const t = e.target;
     if (t.dataset.sname !== undefined) draft[+t.dataset.sname].name = t.value;
@@ -778,13 +838,17 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     if ($('#saveType').checked && !$('#saveTypeName').value.trim()) { toast('Give the new job type a name.'); $('#saveTypeName').focus(); return; }
     const go = $('#jobGo'); go.disabled = true; go.textContent = 'Creating…';
     try {
+      pleaseWait('Creating job');
       const id = await createJob({ name, address, jobType: type.startsWith('job:') || type === 'blank' ? '' : type, typeName, stages });
+      const nt = stages.reduce((n, st) => n + st.tasks.length, 0);
+      let more = '';
       if ($('#saveType').checked) {
-        try { await window.SiteLogBackend.api('templates', { method: 'POST', body: { name: $('#saveTypeName').value.trim(), stages } }); toast('Job created and job type saved'); }
-        catch (err) { toast('Job created, but the job type could not be saved: ' + (err.message || '')); }
-      } else toast('Job created');
+        try { await window.SiteLogBackend.api('templates', { method: 'POST', body: { name: $('#saveTypeName').value.trim(), stages } }); more = `\n\nThe job type "${$('#saveTypeName').value.trim()}" was saved for next time.`; }
+        catch (err) { more = '\n\nThe job type could not be saved: ' + (err.message || 'unknown problem.'); }
+      }
       $('#jobDlg').close(); S.jobId = id; save('sitelog.job', id); render();
-    } catch (err) { toast(err?.message ? "Couldn't create the job: " + err.message : "Couldn't create the job."); }
+      notice('Job created', `"${name}" was created with ${stages.length} stage${stages.length === 1 ? '' : 's'} and ${nt} task${nt === 1 ? '' : 's'}.` + more);
+    } catch (err) { problem("Couldn't create the job", err?.message || 'Check your connection and try again.'); }
     finally { go.disabled = false; go.textContent = 'Create job'; }
   });
   async function createJob({ name, address, jobType, stages }) {
@@ -803,21 +867,22 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
   // ---------- edit / delete job
   $('#editJobBtn').addEventListener('click', () => {
     const j = S.jobs.find(x => x.id === S.jobId); if (!j) return;
-    $('#ejName').value = j.name || ''; $('#ejAddr').value = j.address || ''; $('#ejDelOk').checked = false; $('#ejDelete').disabled = true;
+    $('#ejName').value = j.name || ''; $('#ejAddr').value = j.address || '';
     const nt = S.tasks.filter(t => t.jobId === j.id).length, np = S.photos.filter(p => p.jobId === j.id).length;
     $('#ejDelInfo').textContent = `Deletes "${j.name}" with its ${nt} task${nt === 1 ? '' : 's'} and ${np} photo${np === 1 ? '' : 's'} / file${np === 1 ? '' : 's'}.`;
     $('#editJobDlg').showModal();
   });
   $('#ejCancel').addEventListener('click', () => $('#editJobDlg').close());
-  $('#ejDelOk').addEventListener('change', (e) => { $('#ejDelete').disabled = !e.target.checked; });
   $('#editJobForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const name = $('#ejName').value.trim(); if (!name) return;
-    try { await S.db.doc('jobs/' + S.jobId).update({ name, address: $('#ejAddr').value.trim() }); $('#editJobDlg').close(); toast('Job saved'); }
-    catch (err) { toast("Couldn't save the job."); }
+    try { await S.db.doc('jobs/' + S.jobId).update({ name, address: $('#ejAddr').value.trim() }); $('#editJobDlg').close(); notice('Job saved', `"${name}" was updated.`); }
+    catch (err) { problem("Couldn't save the job", 'Check your connection and try again.'); }
   });
   $('#ejDelete').addEventListener('click', async () => {
-    if (!$('#ejDelOk').checked) return;
-    const id = S.jobId, btn = $('#ejDelete'); btn.disabled = true; btn.textContent = 'Deleting…';
+    const id = S.jobId, j = S.jobs.find(x => x.id === id); if (!j) return;
+    if (!await askDelete('Delete this job?', $('#ejDelInfo').textContent + " This can't be undone.", 'Delete job')) return;
+    const btn = $('#ejDelete'); btn.disabled = true;
+    pleaseWait('Deleting job');
     try {
       if (S.selfHosted) { await S.db.doc('jobs/' + id).delete(); await window.SiteLogBackend.refresh(); }
       else {
@@ -825,9 +890,10 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
         for (const t of S.tasks.filter(x => x.jobId === id)) await S.db.doc('tasks/' + t.id).delete();
         await S.db.doc('jobs/' + id).delete();
       }
-      $('#editJobDlg').close(); S.jobId = null; S.openTask = null; save('sitelog.job', ''); toast('Job deleted'); render();
-    } catch (err) { toast("Couldn't delete the job."); }
-    finally { btn.textContent = 'Delete job'; }
+      $('#editJobDlg').close(); S.jobId = null; S.openTask = null; save('sitelog.job', ''); render();
+      notice('Job deleted', `"${j.name}" and everything in it was deleted.`);
+    } catch (err) { problem("Couldn't delete the job", err?.message || 'Check your connection and try again.'); }
+    finally { btn.disabled = false; }
   });
 
   // ---------- account menu, password, team
@@ -848,11 +914,11 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
   $('#pwCancel').addEventListener('click', () => $('#passDlg').close());
   $('#passForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { await window.SiteLogBackend.api('auth/password', { method: 'POST', body: { current: $('#pwCur').value, new: $('#pwNew').value } }); $('#passDlg').close(); toast('Password changed'); }
-    catch (err) { toast(err.message || "Couldn't change the password."); }
+    try { await window.SiteLogBackend.api('auth/password', { method: 'POST', body: { current: $('#pwCur').value, new: $('#pwNew').value } }); $('#passDlg').close(); notice('Password changed', 'Use your new password next time you sign in.'); }
+    catch (err) { problem("Couldn't change the password", err.message || 'Check your connection and try again.'); }
   });
   const ROLE = { owner: 'Owner', admin: 'Admin', member: 'Member' };
-  let teamUsers = [], teamConfirm = null;
+  let teamUsers = [];
   async function loadTeam() {
     const B = window.SiteLogBackend;
     try {
@@ -871,38 +937,49 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
           <select data-urole="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${Object.entries(ROLE).filter(([k]) => k !== 'owner' || me.role === 'owner').map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
           <button type="button" class="btn" data-uactive="${esc(u.id)}">${u.active ? 'Turn off login' : 'Turn on login'}</button>
           <button type="button" class="btn" data-upass="${esc(u.id)}">Reset password</button>
-          <button type="button" class="btn danger" data-udel="${esc(u.id)}">${teamConfirm === u.id ? 'Tap again to delete' : 'Delete user'}</button>
+          <button type="button" class="btn danger" data-udel="${esc(u.id)}">Delete user</button>
         </div>`}</div>`;
     }).join('');
   }
-  async function teamCall(path, opts, okMsg) {
-    try { await window.SiteLogBackend.api(path, opts); if (okMsg) toast(okMsg); } catch (err) { toast(err.message || 'That change could not be saved.'); }
+  async function teamCall(path, opts, okTitle, okText = '') {
+    try { await window.SiteLogBackend.api(path, opts); if (okTitle) notice(okTitle, okText); }
+    catch (err) { problem("That change wasn't saved", err.message || 'Check your connection and try again.'); }
     await loadTeam();
   }
-  $('#mTeam').addEventListener('click', () => { closeMenu(); teamConfirm = null; $('#userList').innerHTML = '<p class="hint">Loading…</p>'; $('#teamDlg').showModal(); loadTeam(); });
+  $('#mTeam').addEventListener('click', () => { closeMenu(); $('#userList').innerHTML = '<p class="hint">Loading…</p>'; $('#teamDlg').showModal(); loadTeam(); });
   $('#teamClose').addEventListener('click', () => $('#teamDlg').close());
-  $('#orgSave').addEventListener('click', () => teamCall('org', { method: 'PATCH', body: { name: $('#orgName').value } }, 'Company name saved').then(() => { S.user.org_name = $('#orgName').value.trim(); renderAccount(); }));
+  $('#orgSave').addEventListener('click', () => teamCall('org', { method: 'PATCH', body: { name: $('#orgName').value } }, 'Company name saved', 'Your company name was updated.').then(() => { S.user.org_name = $('#orgName').value.trim(); renderAccount(); }));
   $('#userList').addEventListener('change', (e) => { const id = e.target.dataset.urole; if (id) teamCall('users/' + id, { method: 'PATCH', body: { role: e.target.value } }, 'Role changed'); });
-  $('#userList').addEventListener('click', (e) => {
+  $('#userList').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.uactive) { const u = teamUsers.find(x => x.id === b.dataset.uactive); teamCall('users/' + u.id, { method: 'PATCH', body: { active: !u.active } }, u.active ? 'Login turned off' : 'Login turned on'); }
+    if (b.dataset.uactive) {
+      const u = teamUsers.find(x => x.id === b.dataset.uactive);
+      if (u.active && !await askDelete('Turn off this login?', `${u.name} won't be able to sign in until you turn the login back on. Their jobs and photos stay.`, 'Turn off login')) return;
+      teamCall('users/' + u.id, { method: 'PATCH', body: { active: !u.active } }, u.active ? 'Login turned off' : 'Login turned on', u.active ? `${u.name} can no longer sign in.` : `${u.name} can sign in again.`);
+    }
     if (b.dataset.upass) {
       const row = b.closest('.urow'); if (row.querySelector('.pwrow')) return;
       row.insertAdjacentHTML('beforeend', `<div class="top2 pwrow"><input type="text" autocomplete="off" placeholder="New temporary password (10+ characters)" style="flex:1;min-width:180px"><button type="button" class="btn primary" data-upset="${esc(b.dataset.upass)}">Set password</button></div>`);
       row.querySelector('.pwrow input').focus();
     }
-    if (b.dataset.upset) { const v = b.closest('.pwrow').querySelector('input').value; teamCall('users/' + b.dataset.upset, { method: 'PATCH', body: { password: v } }, 'Password reset. Give them the new password.'); }
+    if (b.dataset.upset) { const v = b.closest('.pwrow').querySelector('input').value; teamCall('users/' + b.dataset.upset, { method: 'PATCH', body: { password: v } }, 'Password reset', 'Give them the new password. They can change it from their account menu.'); }
     if (b.dataset.udel) {
-      if (teamConfirm !== b.dataset.udel) { teamConfirm = b.dataset.udel; renderTeam(); setTimeout(() => { if (teamConfirm === b.dataset.udel) { teamConfirm = null; renderTeam(); } }, 5000); return; }
-      teamConfirm = null; teamCall('users/' + b.dataset.udel, { method: 'DELETE' }, 'User deleted');
+      const u = teamUsers.find(x => x.id === b.dataset.udel);
+      if (!await askDelete('Delete this user?', `${u.name} (${u.email}) will no longer be able to sign in. Their jobs, tasks and photos stay. This can't be undone.`, 'Delete user')) return;
+      teamCall('users/' + u.id, { method: 'DELETE' }, 'User deleted', `${u.name}'s login was deleted.`);
     }
   });
   $('#nuAdd').addEventListener('click', async () => {
     const body = { name: $('#nuName').value.trim(), email: $('#nuEmail').value.trim(), password: $('#nuPass').value, role: $('#nuRole').value };
-    try { await window.SiteLogBackend.api('users', { method: 'POST', body }); toast('User added'); ['#nuName', '#nuEmail', '#nuPass'].forEach(x => $(x).value = ''); $('#nuRole').value = 'member'; }
-    catch (err) { toast(err.message || "Couldn't add that user."); }
+    try { await window.SiteLogBackend.api('users', { method: 'POST', body }); notice('User added', `${body.name} can now sign in with ${body.email} and the temporary password you gave them.`); ['#nuName', '#nuEmail', '#nuPass'].forEach(x => $(x).value = ''); $('#nuRole').value = 'member'; }
+    catch (err) { problem("Couldn't add that user", err.message || 'Check your connection and try again.'); }
     loadTeam();
   });
+
+  // ---------- message box buttons
+  $('#msgOk').addEventListener('click', () => msgClose(true));
+  $('#msgCancel').addEventListener('click', () => msgClose(false));
+  $('#msgDlg').addEventListener('cancel', (e) => { e.preventDefault(); if (!MSG.busy) msgClose(false); });
 
   // ---------- events
   document.addEventListener('click', (e) => {
@@ -910,15 +987,16 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     if (e.target.closest('[data-vsave]')) { downloadFile(S.photos.find(x => x.id === S.viewer)); return; }
     const nav = e.target.closest('[data-vnav]'); if (nav) { if (!nav.disabled) navViewer(Number(nav.dataset.vnav)); return; }
     if (e.target.closest('.vstage')) return;
-    const el = e.target.closest('[data-toggle],[data-open],[data-act],[data-filter],[data-jump],[data-view],[data-delphoto],[data-deltask]');
+    const el = e.target.closest('[data-toggle],[data-open],[data-act],[data-filter],[data-jump],[data-view],[data-delphoto],[data-deltask],[data-replace]');
     if (!el) return;
     if (el.dataset.toggle) { e.preventDefault(); toggle(el.dataset.toggle); return; }
-    if (el.dataset.open) { S.openTask = el.dataset.open; S.confirmDel = S.confirmDelTask = null; renderDrawer(); return; }
+    if (el.dataset.open) { S.openTask = el.dataset.open; renderDrawer(); return; }
     if (el.dataset.view) { S.viewer = el.dataset.view; renderViewer(); return; }
     if (el.dataset.filter) { S.filter = el.dataset.filter; save('sitelog.filter', S.filter); render(); return; }
     if (el.dataset.jump) { S.filter = 'all'; S.q = ''; S.open.add(el.dataset.jump); render(); const d = [...document.querySelectorAll('details.stage')].find(x => x.dataset.key === el.dataset.jump); d?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    if (el.dataset.delphoto) { if (S.confirmDel === el.dataset.delphoto) { S.confirmDel = null; deletePhoto(el.dataset.delphoto); } else { S.confirmDel = el.dataset.delphoto; renderDrawer(); } return; }
-    if (el.dataset.deltask) { if (S.confirmDelTask === el.dataset.deltask) { S.confirmDelTask = null; deleteTask(el.dataset.deltask); } else { S.confirmDelTask = el.dataset.deltask; renderDrawer(); } return; }
+    if (el.dataset.delphoto) { deletePhoto(el.dataset.delphoto); return; }
+    if (el.dataset.deltask) { deleteTask(el.dataset.deltask); return; }
+    if (el.dataset.replace) { S.replaceId = el.dataset.replace; const r = $('#repIn'); r.accept = ACCEPT(); r.value = ''; r.click(); return; }
     const a = el.dataset.act;
     if (a === 'close' && (e.target === el || el.tagName === 'BUTTON')) { flushDrawer(); S.openTask = null; renderDrawer(); }
     if (a === 'closeviewer' && (e.target === el || el.tagName === 'BUTTON')) { S.viewer = null; viewToken++; renderViewer(); }
@@ -935,7 +1013,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.id === 'camIn' || t.id === 'upIn') { if (t.files?.length) uploadPhotos(t.files); t.value = ''; }
+    if (t.id === 'camIn' || t.id === 'upIn') { const files = [...(t.files || [])]; t.value = ''; if (files.length) uploadPhotos(files); }
     if (t.dataset.cap) { const p = S.photos.find(x => x.id === t.dataset.cap); if (p && p.caption !== t.value) S.db.doc('photos/' + p.id).update({ caption: t.value }).then(() => toast('Caption saved')).catch(() => toast("Couldn't save the caption.")); }
     if (S.openTask && t.id === 'fWho') saveField(S.openTask, 'who', t.value.trim());
     if (S.openTask && t.id === 'fTitle') { const v = t.value.trim(); if (v) saveField(S.openTask, 'title', v); else { t.value = S.tasks.find(x => x.id === S.openTask)?.title || ''; toast('A task needs a name.'); } }
@@ -944,7 +1022,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     if (S.openTask && t.id === 'fNewStage') { const v = t.value.trim(); if (v) { const max = Math.max(0, ...stagesOf(jobTasks()).map(s => s.order < 999 ? s.order : 0)); const ex = stagesOf(jobTasks()).find(s => s.name.toLowerCase() === v.toLowerCase()); moveTaskToStage(S.openTask, ex ? ex.name : v, ex ? ex.order : max + 1); } }
     if (t.dataset.fname) { const p = S.photos.find(x => x.id === t.dataset.fname); const v = t.value.trim(); if (p && v && p.name !== v) S.db.doc('photos/' + p.id).update({ name: v }).then(() => toast('Name saved')).catch(() => toast("Couldn't save the name.")); }
     if (t.dataset.move && t.value) { const target = S.tasks.find(x => x.id === t.value); if (target) S.db.doc('photos/' + t.dataset.move).update({ taskId: target.id, jobId: target.jobId }).then(() => toast('Moved to “' + target.title + '”')).catch(() => toast("Couldn't move that file.")); }
-    if (t.dataset.replace && t.files?.[0]) { replaceAttachment(t.dataset.replace, t.files[0]); t.value = ''; }
+    if (t.id === 'repIn' && t.files?.[0] && S.replaceId) { const f = t.files[0]; t.value = ''; replaceAttachment(S.replaceId, f); }
     if (S.openTask && t.id === 'fNotes') saveField(S.openTask, 'notes', t.value);
     if (S.openTask && t.id === 'fDate') { const v = t.value ? new Date(t.value + 'T12:00:00').toISOString() : null; taskRef(S.openTask).update(v ? { doneAt: v, done: true } : { doneAt: null }).catch(() => toast("Couldn't save the date.")); }
   });
@@ -956,7 +1034,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
   $('#importForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const items = parseImport($('#importText').value); $('#importDlg').close();
     if (S.importTarget === 'builder') { S.importTarget = null; importIntoBuilder(items); return; }
-    try { await importTasks(items); } catch (err) { toast("Couldn't import those tasks."); }
+    try { await importTasks(items); } catch (err) { problem("Couldn't import those tasks", 'Check your connection and try again.'); }
   });
 
   document.addEventListener('dblclick', (e) => {
