@@ -1,0 +1,156 @@
+{
+ "key": "basement-development",
+ "name": "Basement development",
+ "description": "Finish a basement (not a legal suite).",
+ "stages": [
+  {
+   "name": "Planning and permits",
+   "tasks": [
+    {
+     "title": "Drawings and layout",
+     "who": "Owner"
+    },
+    {
+     "title": "Building permit",
+     "who": "Owner"
+    },
+    {
+     "title": "Trade permits",
+     "who": "Trades"
+    },
+    {
+     "title": "Sign trade quotes",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Prep",
+   "tasks": [
+    {
+     "title": "Clear and protect the area",
+     "who": "Owner"
+    },
+    {
+     "title": "Check for moisture and cracks",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Framing",
+   "tasks": [
+    {
+     "title": "Perimeter walls",
+     "who": "Framer"
+    },
+    {
+     "title": "Partitions and bulkheads",
+     "who": "Framer"
+    },
+    {
+     "title": "Fire blocking",
+     "who": "Framer"
+    }
+   ]
+  },
+  {
+   "name": "Rough-ins",
+   "tasks": [
+    {
+     "title": "Plumbing rough-in",
+     "who": "Plumber"
+    },
+    {
+     "title": "HVAC ducts and returns",
+     "who": "HVAC"
+    },
+    {
+     "title": "Electrical rough-in",
+     "who": "Electrician"
+    },
+    {
+     "title": "Low-voltage (data, TV)",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Rough-in inspections",
+   "tasks": [
+    {
+     "title": "Trade rough-in inspections",
+     "who": "Trades"
+    },
+    {
+     "title": "Framing inspection",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Insulation",
+   "tasks": [
+    {
+     "title": "Insulation and vapour barrier",
+     "who": "Insulator"
+    },
+    {
+     "title": "Insulation inspection",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Drywall and paint",
+   "tasks": [
+    {
+     "title": "Board",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Tape, mud, sand",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Prime and paint",
+     "who": "Painter"
+    }
+   ]
+  },
+  {
+   "name": "Finishes",
+   "tasks": [
+    {
+     "title": "Flooring",
+     "who": "Flooring"
+    },
+    {
+     "title": "Doors and trim",
+     "who": "Finisher"
+    },
+    {
+     "title": "Plumbing fixtures",
+     "who": "Plumber"
+    },
+    {
+     "title": "Electrical trim",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Final inspections",
+     "who": "Owner"
+    },
+    {
+     "title": "Deficiency walk-through",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

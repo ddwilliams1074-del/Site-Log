@@ -1,0 +1,130 @@
+{
+ "key": "bathroom-renovation",
+ "name": "Bathroom renovation",
+ "description": "Full bathroom remodel: demo, rough-ins, tile, fixtures.",
+ "stages": [
+  {
+   "name": "Planning",
+   "tasks": [
+    {
+     "title": "Design and selections",
+     "who": "Client"
+    },
+    {
+     "title": "Permits (if moving plumbing / electrical)",
+     "who": "Owner"
+    },
+    {
+     "title": "Order fixtures, tile, vanity",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Demo",
+   "tasks": [
+    {
+     "title": "Protect floors and shut off water",
+     "who": "Crew"
+    },
+    {
+     "title": "Remove fixtures, tile and drywall",
+     "who": "Crew"
+    },
+    {
+     "title": "Check subfloor and framing",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Rough-ins",
+   "tasks": [
+    {
+     "title": "Plumbing rough-in",
+     "who": "Plumber"
+    },
+    {
+     "title": "Electrical rough-in and fan",
+     "who": "Electrician"
+    },
+    {
+     "title": "Rough-in inspections",
+     "who": "Inspector"
+    }
+   ]
+  },
+  {
+   "name": "Walls and waterproofing",
+   "tasks": [
+    {
+     "title": "Drywall / cement board",
+     "who": "Crew"
+    },
+    {
+     "title": "Waterproof shower",
+     "who": "Tile setter"
+    }
+   ]
+  },
+  {
+   "name": "Tile",
+   "tasks": [
+    {
+     "title": "Floor tile",
+     "who": "Tile setter"
+    },
+    {
+     "title": "Wall / shower tile",
+     "who": "Tile setter"
+    },
+    {
+     "title": "Grout and seal",
+     "who": "Tile setter"
+    }
+   ]
+  },
+  {
+   "name": "Finish",
+   "tasks": [
+    {
+     "title": "Paint",
+     "who": "Painter"
+    },
+    {
+     "title": "Vanity and top",
+     "who": "Crew"
+    },
+    {
+     "title": "Toilet, faucets, shower trim",
+     "who": "Plumber"
+    },
+    {
+     "title": "Lights, fan, outlets",
+     "who": "Electrician"
+    },
+    {
+     "title": "Glass door, mirror, accessories",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Final inspections",
+     "who": "Inspector"
+    },
+    {
+     "title": "Cleanup and walk-through",
+     "who": "Owner"
+    },
+    {
+     "title": "Invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

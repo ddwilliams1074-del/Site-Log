@@ -1,0 +1,156 @@
+{
+ "key": "fence-building",
+ "name": "Fence building",
+ "description": "Wood, vinyl or chain-link fence with posts set in concrete.",
+ "stages": [
+  {
+   "name": "Planning",
+   "tasks": [
+    {
+     "title": "Confirm property lines (survey / RPR)",
+     "who": "Owner"
+    },
+    {
+     "title": "Check bylaw height limits and HOA rules",
+     "who": "Owner"
+    },
+    {
+     "title": "Talk to neighbours about shared fence",
+     "who": "Owner"
+    },
+    {
+     "title": "Choose material and style",
+     "who": "Owner"
+    },
+    {
+     "title": "Quote and materials list",
+     "who": "Contractor"
+    }
+   ]
+  },
+  {
+   "name": "Permits and locates",
+   "tasks": [
+    {
+     "title": "Permit if required",
+     "who": "Owner"
+    },
+    {
+     "title": "Utility locates (Click Before You Dig)",
+     "who": "Contractor"
+    },
+    {
+     "title": "Mark locates on site",
+     "who": "Contractor"
+    }
+   ]
+  },
+  {
+   "name": "Layout",
+   "tasks": [
+    {
+     "title": "Stake corners and gate locations",
+     "who": "Crew"
+    },
+    {
+     "title": "Run string line",
+     "who": "Crew"
+    },
+    {
+     "title": "Mark post spacing (6–8 ft)",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Posts",
+   "tasks": [
+    {
+     "title": "Dig or auger post holes below frost line",
+     "who": "Crew"
+    },
+    {
+     "title": "Set posts plumb in concrete",
+     "who": "Crew"
+    },
+    {
+     "title": "Let concrete cure",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Framing",
+   "tasks": [
+    {
+     "title": "Install rails / stringers",
+     "who": "Crew"
+    },
+    {
+     "title": "Check level and line",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Boards / panels",
+   "tasks": [
+    {
+     "title": "Install pickets or panels",
+     "who": "Crew"
+    },
+    {
+     "title": "Trim tops level",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Gates",
+   "tasks": [
+    {
+     "title": "Build gates",
+     "who": "Crew"
+    },
+    {
+     "title": "Hang gates, hinges and latch",
+     "who": "Crew"
+    },
+    {
+     "title": "Check swing and clearance",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Finish",
+   "tasks": [
+    {
+     "title": "Stain or seal (if wood)",
+     "who": "Crew"
+    },
+    {
+     "title": "Post caps",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Site cleanup and haul-away",
+     "who": "Crew"
+    },
+    {
+     "title": "Final walk-through with client",
+     "who": "Owner"
+    },
+    {
+     "title": "Photos and invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+SITE LOG - HOW TO UPLOAD TO HOSTINGER
+Version {{VERSION}} ({{COMMIT}}), built {{DATE}}
+Website: https://sitelog.pantrio.ca
+
+These same steps work for the first install AND for every update.
+The _Upload folder holds exactly the files that go on the website. It never
+contains your database, photos or config.php, so uploading it over the old
+version keeps all your jobs, tasks and photos.
+
+BEFORE THE FIRST UPLOAD ONLY (one time)
+  A. hPanel > Websites > pantrio.ca > Manage > Advanced > PHP Configuration:
+       - PHP version: 8.2 or 8.3
+       - PHP extensions: pdo_sqlite, sqlite3, fileinfo and mbstring ticked
+       - PHP options: upload_max_filesize 64M, post_max_size 70M
+  B. hPanel > Security > SSL: free SSL installed for sitelog.pantrio.ca
+
+UPLOAD STEPS
+  1. hPanel > Websites > pantrio.ca > Manage > File Manager.
+  2. Open the subdomain's folder: public_html > sitelog
+     (Not sure which folder? hPanel > Domains > Subdomains shows it next to
+     sitelog.pantrio.ca.)
+  3. On your PC, open this folder in File Explorer:
+       C:\Users\ddwil\OneDrive\Documents\AI Code\Website-SiteLog\_Upload
+     Press Ctrl+A to select everything in it (.htaccess, app,
+     config.sample.php, data, public, task-lists).
+  4. Drag the selected items from File Explorer into the File Manager window
+     (onto the public_html/sitelog file list) and let go.
+       - If it asks about files that already exist: choose Replace / Overwrite
+         (apply to all).
+       - Wait until the upload progress finishes before leaving the page.
+     (If dragging doesn't work: File Manager > Upload > Folder for app,
+     public and task-lists, then Upload > File for .htaccess and
+     config.sample.php.)
+  5. Check the folder now shows these directly inside public_html/sitelog
+     (not inside another folder):
+       .htaccess   app   config.sample.php   data   public   task-lists
+     Hidden files: if you don't see .htaccess, click Settings (gear) in File
+     Manager and turn on "Show hidden files".
+  6. Uploading data only adds its small .htaccess guard file. Your database
+     and photos inside data are not touched.
+  7. Open https://sitelog.pantrio.ca/check.php
+       - Every line should show a green tick. Fix anything with a red X using
+         the note under it, then reload.
+  8. First install only: open https://sitelog.pantrio.ca/setup.php and create
+     your owner login. After that, just use https://sitelog.pantrio.ca
+
+NEVER DELETE (in public_html/sitelog)
+  data         your database and all uploaded photos and files
+  config.php   your settings (only there if you made one)
+
+IF SOMETHING GOES WRONG
+  - "500" error: open /check.php, it names the problem.
+  - Old screens still showing after an update: press Ctrl+F5 to reload.
+  - Send Claude a screenshot of /check.php and of the File Manager folder.

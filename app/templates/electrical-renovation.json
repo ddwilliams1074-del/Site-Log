@@ -1,0 +1,122 @@
+{
+ "key": "electrical-renovation",
+ "name": "Electrical renovation",
+ "description": "Rewire, add circuits, lighting and devices in an existing home.",
+ "stages": [
+  {
+   "name": "Quote and permit",
+   "tasks": [
+    {
+     "title": "Site visit and load review",
+     "who": "Electrician"
+    },
+    {
+     "title": "Quote",
+     "who": "Electrician"
+    },
+    {
+     "title": "Electrical permit",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Planning",
+   "tasks": [
+    {
+     "title": "Mark device and light locations",
+     "who": "Electrician"
+    },
+    {
+     "title": "Panel space and breaker plan",
+     "who": "Electrician"
+    },
+    {
+     "title": "Order materials",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Rough-in",
+   "tasks": [
+    {
+     "title": "Boxes and brackets",
+     "who": "Electrician"
+    },
+    {
+     "title": "Pull wire / home runs",
+     "who": "Electrician"
+    },
+    {
+     "title": "Smoke and CO alarm wiring",
+     "who": "Electrician"
+    },
+    {
+     "title": "Low-voltage (data, TV, doorbell)",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Rough-in inspection",
+   "tasks": [
+    {
+     "title": "Rough-in inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Photo all walls before cover",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Trim-out",
+   "tasks": [
+    {
+     "title": "Devices and cover plates",
+     "who": "Electrician"
+    },
+    {
+     "title": "Light fixtures",
+     "who": "Electrician"
+    },
+    {
+     "title": "Panel terminations and labelling",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Testing",
+   "tasks": [
+    {
+     "title": "Test circuits, GFCI / AFCI",
+     "who": "Electrician"
+    },
+    {
+     "title": "Test alarms",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Final inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Panel directory updated",
+     "who": "Electrician"
+    },
+    {
+     "title": "Invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

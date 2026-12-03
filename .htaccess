@@ -1,0 +1,12 @@
+# Site Log: when this whole folder is the website folder (Hostinger), send every request
+# into public/ so app code, data and docs are never reachable from the web.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Let SSL certificate checks through untouched
+  RewriteRule ^\.well-known/ - [L]
+  RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>

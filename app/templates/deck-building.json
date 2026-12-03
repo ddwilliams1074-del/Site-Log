@@ -1,0 +1,126 @@
+{
+ "key": "deck-building",
+ "name": "Deck building",
+ "description": "Wood or composite deck with footings, framing, stairs and railing.",
+ "stages": [
+  {
+   "name": "Planning and permits",
+   "tasks": [
+    {
+     "title": "Design and drawings",
+     "who": "Owner"
+    },
+    {
+     "title": "Building permit",
+     "who": "Owner"
+    },
+    {
+     "title": "Utility locates",
+     "who": "Contractor"
+    },
+    {
+     "title": "Order materials",
+     "who": "Contractor"
+    }
+   ]
+  },
+  {
+   "name": "Footings",
+   "tasks": [
+    {
+     "title": "Layout and batter boards",
+     "who": "Crew"
+    },
+    {
+     "title": "Dig or drill footings / screw piles",
+     "who": "Crew"
+    },
+    {
+     "title": "Footing inspection (if required)",
+     "who": "Inspector"
+    },
+    {
+     "title": "Pour / install footings",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Framing",
+   "tasks": [
+    {
+     "title": "Ledger with flashing (if attached)",
+     "who": "Crew"
+    },
+    {
+     "title": "Beams and posts",
+     "who": "Crew"
+    },
+    {
+     "title": "Joists, hangers and blocking",
+     "who": "Crew"
+    },
+    {
+     "title": "Framing inspection",
+     "who": "Inspector"
+    }
+   ]
+  },
+  {
+   "name": "Decking",
+   "tasks": [
+    {
+     "title": "Install decking",
+     "who": "Crew"
+    },
+    {
+     "title": "Fascia and trim",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Stairs and railing",
+   "tasks": [
+    {
+     "title": "Build stairs",
+     "who": "Crew"
+    },
+    {
+     "title": "Install guards / railing",
+     "who": "Crew"
+    }
+   ]
+  },
+  {
+   "name": "Finish",
+   "tasks": [
+    {
+     "title": "Stain or seal (if wood)",
+     "who": "Crew"
+    },
+    {
+     "title": "Lighting (if any)",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Close-out",
+   "tasks": [
+    {
+     "title": "Final inspection",
+     "who": "Inspector"
+    },
+    {
+     "title": "Cleanup",
+     "who": "Crew"
+    },
+    {
+     "title": "Walk-through and invoice",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,374 @@
+{
+ "key": "basement-legal-suite",
+ "name": "Basement legal suite",
+ "description": "Secondary suite with separate heat, fire separation, permits and occupancy.",
+ "stages": [
+  {
+   "name": "Pre-construction and approvals",
+   "tasks": [
+    {
+     "title": "Finalize drawings",
+     "who": "Owner"
+    },
+    {
+     "title": "Confirm address and legal on all forms",
+     "who": "Owner"
+    },
+    {
+     "title": "Sign trade quotes and confirm scope",
+     "who": "Owner"
+    },
+    {
+     "title": "Building permit",
+     "who": "Owner"
+    },
+    {
+     "title": "Trade permits",
+     "who": "Trades"
+    },
+    {
+     "title": "Utility work order (if service upgrade)",
+     "who": "Owner / Electrician"
+    },
+    {
+     "title": "Order long-lead items",
+     "who": "Owner / Plumber / HVAC"
+    },
+    {
+     "title": "Notify insurer",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Site prep and layout",
+   "tasks": [
+    {
+     "title": "Protect the house",
+     "who": "Owner"
+    },
+    {
+     "title": "Clear and clean the basement",
+     "who": "Owner"
+    },
+    {
+     "title": "Check existing conditions",
+     "who": "Owner"
+    },
+    {
+     "title": "Snap layout lines on the slab",
+     "who": "Owner / framer"
+    }
+   ]
+  },
+  {
+   "name": "Electrical service upgrade (if needed)",
+   "tasks": [
+    {
+     "title": "Utility work in the road allowance",
+     "who": "UtilityAlberta"
+    },
+    {
+     "title": "Check existing service conduit",
+     "who": "Electrician to coordinate"
+    },
+    {
+     "title": "Install the underground service cable",
+     "who": "Electrician to coordinate"
+    },
+    {
+     "title": "New 200 A main panel",
+     "who": "Electrician"
+    },
+    {
+     "title": "Service inspection and reconnect",
+     "who": "Electrician / Utility"
+    }
+   ]
+  },
+  {
+   "name": "Underground plumbing",
+   "tasks": [
+    {
+     "title": "Laundry floor drain",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Underground plumbing inspection",
+     "who": "Plumber / HVAC / inspector"
+    },
+    {
+     "title": "Patch concrete",
+     "who": "Plumber / HVAC"
+    }
+   ]
+  },
+  {
+   "name": "Framing",
+   "tasks": [
+    {
+     "title": "Perimeter walls",
+     "who": "Framer"
+    },
+    {
+     "title": "Interior partitions",
+     "who": "Framer"
+    },
+    {
+     "title": "Plumbing walls",
+     "who": "Framer"
+    },
+    {
+     "title": "Door rough openings",
+     "who": "Framer"
+    },
+    {
+     "title": "Backing and blocking",
+     "who": "Framer"
+    },
+    {
+     "title": "Bulkheads and fire blocking",
+     "who": "Framer"
+    }
+   ]
+  },
+  {
+   "name": "Mechanical rough-in (HVAC and gas)",
+   "tasks": [
+    {
+     "title": "Suite furnace",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Ductwork",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Exhausts and fresh air",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Heat pump / A/C rough-in (if any)",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Gas lines",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Thermostat wiring",
+     "who": "Plumber / HVAC"
+    }
+   ]
+  },
+  {
+   "name": "Plumbing rough-in",
+   "tasks": [
+    {
+     "title": "Water heater",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Supply and drain piping",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Set the shower base and shower valve",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Pressure test",
+     "who": "Plumber / HVAC"
+    }
+   ]
+  },
+  {
+   "name": "Electrical and low-voltage rough-in",
+   "tasks": [
+    {
+     "title": "Sub-panel and media panel",
+     "who": "Electrician"
+    },
+    {
+     "title": "Circuits and boxes per drawing",
+     "who": "Electrician"
+    },
+    {
+     "title": "Kitchen changes",
+     "who": "Electrician"
+    },
+    {
+     "title": "Low-voltage runs",
+     "who": "Electrician"
+    },
+    {
+     "title": "Dedicated circuits (heat pump, EV, etc.)",
+     "who": "Electrician"
+    },
+    {
+     "title": "Smoke and CO alarms",
+     "who": "Electrician"
+    }
+   ]
+  },
+  {
+   "name": "Rough-in inspections",
+   "tasks": [
+    {
+     "title": "Plumbing, gas, HVAC and electrical rough-in inspections",
+     "who": "Trades"
+    },
+    {
+     "title": "Building framing / rough-in inspection",
+     "who": "Owner"
+    },
+    {
+     "title": "Photo every wall and ceiling",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Insulation, sound and fire separation",
+   "tasks": [
+    {
+     "title": "Patch the existing vapour barrier",
+     "who": "Owner / trades"
+    },
+    {
+     "title": "Firestop penetrations",
+     "who": "Each trade"
+    },
+    {
+     "title": "Acoustic insulation",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Insulation / vapour barrier inspection",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Drywall, texture and paint",
+   "tasks": [
+    {
+     "title": "Resilient channel",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Board",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Fire separation inspection",
+     "who": "Owner"
+    },
+    {
+     "title": "Tape, mud, sand, ceiling splatter texture",
+     "who": "Drywaller"
+    },
+    {
+     "title": "Prime and paint walls (2 coats)",
+     "who": "Drywaller"
+    }
+   ]
+  },
+  {
+   "name": "Flooring, doors and trim",
+   "tasks": [
+    {
+     "title": "Flooring",
+     "who": "Owner"
+    },
+    {
+     "title": "Hang doors",
+     "who": "Owner"
+    },
+    {
+     "title": "Baseboard, casing, closet shelving",
+     "who": "Owner"
+    },
+    {
+     "title": "Paint doors and trim",
+     "who": "Drywaller"
+    }
+   ]
+  },
+  {
+   "name": "Cabinets, countertops and tile",
+   "tasks": [
+    {
+     "title": "Install cabinets",
+     "who": "Owner"
+    },
+    {
+     "title": "Template and install quartz",
+     "who": "Fabricator"
+    },
+    {
+     "title": "Tile",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Final trim-out",
+   "tasks": [
+    {
+     "title": "Plumbing fixtures",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Appliances",
+     "who": "Owner"
+    },
+    {
+     "title": "Electrical trim",
+     "who": "Electrician"
+    },
+    {
+     "title": "Commission suite furnace and water heater",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Commission heat pump / A/C (if any)",
+     "who": "Plumber / HVAC"
+    },
+    {
+     "title": "Test alarms",
+     "who": "Electrician / Owner"
+    },
+    {
+     "title": "Bath accessories, mirror, blinds, address sign",
+     "who": "Owner"
+    }
+   ]
+  },
+  {
+   "name": "Final inspections and occupancy",
+   "tasks": [
+    {
+     "title": "Trade final inspections",
+     "who": "Trades"
+    },
+    {
+     "title": "Building final inspection",
+     "who": "Owner"
+    },
+    {
+     "title": "Deficiency walk-through",
+     "who": "Owner"
+    },
+    {
+     "title": "Occupancy permit and suite registration",
+     "who": "Owner"
+    },
+    {
+     "title": "Close-out package",
+     "who": "Owner"
+    }
+   ]
+  }
+ ]
+}

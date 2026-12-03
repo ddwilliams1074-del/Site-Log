@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Site Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Site Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky job header + progress strip, stage sections as collapsible panels, task drawer as a bottom sheet on phones / side panel on desktop. */
+:root{
+  --paper:#f4f5f2; --card:#ffffff; --ink:#1c2430; --muted:#5d6672; --line:#d9ddd6;
+  --chalk:#1f5fbf; --chalk-soft:#e3ecf9; --hivis:#e89a0c; --hivis-soft:#fdf1da; --done:#2e7d4f; --done-soft:#e2f2e8; --danger:#b3261e;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#12161c; --card:#1a2029; --ink:#e7eaee; --muted:#9aa3ae; --line:#2c3440;
+  --chalk:#7fb0ff; --chalk-soft:#1d2b42; --hivis:#f3b23a; --hivis-soft:#3a2d12; --done:#5cc58a; --done-soft:#173326; --danger:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#12161c; --card:#1a2029; --ink:#e7eaee; --muted:#9aa3ae; --line:#2c3440;
+  --chalk:#7fb0ff; --chalk-soft:#1d2b42; --hivis:#f3b23a; --hivis-soft:#3a2d12; --done:#5cc58a; --done-soft:#173326; --danger:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--card)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line)}
+.toprow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.brand i{display:inline-block;width:18px;height:18px;border:3px solid var(--hivis);border-radius:3px;transform:rotate(45deg)}
+.jobsel{flex:1;min-width:0;display:flex;gap:8px;align-items:center}
+.jobsel select{min-width:0;flex:1;max-width:420px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--chalk)}
+.btn.primary{background:var(--chalk);border-color:var(--chalk);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0b1220}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0b1220}}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{background:#c62828;border-color:#c62828;color:#fff}
+.btn.danger:hover{background:#a51f1f;border-color:#a51f1f}
+.photo .pfoot button.pdel{background:#c62828;color:#fff;border-radius:6px;padding:3px 8px;font-weight:600}
+.photo .pacts button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;color:var(--ink)}
+dialog.msg{width:min(400px,calc(100% - 32px))}
+.msgbody{padding:20px;display:grid;gap:12px;text-align:center}
+.msgbody p{margin:0;color:var(--muted);white-space:pre-line}
+.msgbody .dlgact{justify-content:center}
+.msgbody .btn{min-width:110px;justify-content:center;padding:10px 16px}
+.spin{width:36px;height:36px;margin:4px auto 0;border:4px solid var(--line);border-top-color:var(--chalk);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.msgicon{font-size:34px;line-height:1}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.progress{padding-block:0 12px;display:grid;gap:6px}
+.pmeta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.pmeta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>span{display:block;height:100%;background:repeating-linear-gradient(135deg,var(--done) 0 10px,color-mix(in srgb,var(--done) 82%,#fff) 10px 20px);transition:width .3s}
+main{padding-block:16px 80px;display:grid;gap:16px}
+.notice{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:12px 14px;color:var(--muted);font-size:14px}
+.notice.warn{border-color:var(--hivis);background:var(--hivis-soft);color:var(--ink)}
+.overview{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.overview{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.panel h2{font-family:var(--f-display);font-size:18px;letter-spacing:.05em;text-transform:uppercase;margin:0 0 10px;font-weight:700}
+.next li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+.next ul{margin:0;padding:0}
+.next li:first-child{border-top:0}
+.next .tag{flex:none;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--hivis-soft);color:var(--ink);border:1px solid var(--hivis);border-radius:4px;padding:2px 6px}
+.next button{background:none;border:0;padding:0;text-align:left;font-weight:600}
+.next button:hover{color:var(--chalk)}
+.stagegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.chip{border:1px solid var(--line);border-radius:6px;padding:6px 4px;text-align:center;background:var(--paper);font-variant-numeric:tabular-nums}
+.chip small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em}
+.chip b{font-family:var(--f-display);font-size:17px}
+.chip.full{background:var(--done-soft);border-color:var(--done)}
+.chip.part{background:var(--hivis-soft);border-color:var(--hivis)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 12px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--chalk-soft);color:var(--chalk)}
+.search{flex:1;min-width:160px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stage>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.stage>summary::-webkit-details-marker{display:none}
+.snum{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:18px;background:var(--chalk-soft);color:var(--chalk)}
+.stage.complete .snum{background:var(--done-soft);color:var(--done)}
+.stitle{flex:1;min-width:0;font-weight:600}
+.stitle small{display:block;color:var(--muted);font-weight:400;font-size:12px;font-variant-numeric:tabular-nums}
+.mini{width:70px;height:6px;border-radius:99px;background:var(--line);overflow:hidden;flex:none}
+.mini span{display:block;height:100%;background:var(--done)}
+.caret{transition:transform .2s;color:var(--muted)}
+.stage[open] .caret{transform:rotate(90deg)}
+.tasks{border-top:1px solid var(--line)}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task.done .ttl{text-decoration:line-through;color:var(--muted)}
+.check{width:26px;height:26px;border-radius:6px;border:2px solid var(--muted);background:var(--card);display:grid;place-items:center;padding:0;margin-top:1px}
+.check svg{width:16px;height:16px;opacity:0}
+.task.done .check{background:var(--done);border-color:var(--done)}
+.task.done .check svg{opacity:1}
+.check svg path{stroke:#fff}
+.tbody{background:none;border:0;padding:0;text-align:left;min-width:0}
+.ttl{font-weight:600;display:block}
+.tdet{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.pill{border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.ph{border-color:var(--chalk);color:var(--chalk)}
+.pill.dt{border-color:var(--done);color:var(--done)}
+.thumbs{display:flex;gap:4px}
+.thumbs img{width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.addtask{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
+.addtask input{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.empty{text-align:center;padding:40px 16px;color:var(--muted)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:40}
+.drawer{position:fixed;z-index:50;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;
+  right:0;top:0;bottom:0;width:min(520px,100%);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+@media (max-width:640px){.drawer{top:auto;left:0;width:100%;max-height:92vh;border-radius:16px 16px 0 0;padding-left:env(safe-area-inset-left,0px)}}
+.dhead{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dhead h3{margin:0;font-size:18px;line-height:1.3;flex:1;min-width:0;text-wrap:balance}
+.dhead .eyebrow{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}
+.dbody{overflow:auto;padding:14px 16px 24px;display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.field label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field input,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.field textarea{min-height:80px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{font-size:13px;background:var(--hivis-soft);border-left:3px solid var(--hivis);padding:8px 10px;border-radius:4px}
+.donebar{display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.photo select{width:100%;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.pacts{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:12px}
+.pacts label{color:var(--chalk);font-weight:600;cursor:pointer}
+.editbox{display:grid;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--paper)}
+.editbox .field input,.editbox .field textarea,.editbox .field select{background:var(--card)}
+.editbox .field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.photo{display:grid;gap:4px;min-width:0}
+.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:zoom-in}
+.photo input{width:100%;font-size:12px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.photo .pfoot{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);gap:4px}
+.photo .pfoot button{border:0;background:none;color:var(--danger);font-size:11px;padding:2px}
+.camrow{display:flex;gap:8px;flex-wrap:wrap}
+.filecard{display:grid;align-content:center;gap:2px;aspect-ratio:4/3;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:10px;color:var(--ink);text-decoration:none;min-width:0}
+.filecard:hover{border-color:var(--chalk)}
+.filecard .ext{justify-self:start;font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.06em;background:var(--chalk-soft);color:var(--chalk);border-radius:4px;padding:1px 6px}
+.filecard .fname{font-weight:600;font-size:13px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.camrow .btn{flex:1;justify-content:center;padding:12px}
+.upl{font-size:13px;color:var(--chalk)}
+.field .camrow label.btn{font-size:15px;text-transform:none;letter-spacing:normal;color:var(--ink)}
+.field .camrow label.btn.primary{color:#fff}
+.field label.plain{text-transform:none;letter-spacing:normal;font-weight:500;color:var(--ink);font-size:14px}
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(8,10,14,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff;
+  padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.vbar{display:flex;align-items:center;gap:8px;min-width:0}
+.vbar .vt{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar .vt small{display:block;font-weight:400;color:#b9c0c9;font-size:12px}
+.vbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:7px 13px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.vbtn:hover{background:rgba(255,255,255,.22)}
+.vbtn[disabled]{opacity:.35;cursor:default}
+.vstage{min-height:0;overflow:auto;display:grid;place-items:center;padding-block:10px}
+.vstage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;cursor:zoom-in}
+.vstage img.zoom{max-width:none;max-height:none;cursor:zoom-out}
+.vstage video{max-width:100%;max-height:100%;border-radius:4px;background:#000}
+.vpdf{display:grid;gap:12px;justify-items:center;width:100%}
+.vpdf canvas{max-width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.vtext{width:min(900px,100%);background:#fff;color:#1c2430;border-radius:6px;padding:14px;overflow:auto;align-self:start}
+.vtext pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.vtext table{border-collapse:collapse;font-size:13px}
+.vtext td,.vtext th{border:1px solid #d9ddd6;padding:4px 8px;text-align:left;white-space:nowrap}
+.vtext th{background:#eef2f7}
+.vmsg{color:#cfd5dc;text-align:center;padding:20px}
+.vfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vfoot p{margin:0;color:#d6dbe1;flex:1;min-width:0;text-align:center}
+.thumbs img{cursor:zoom-in}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0;width:min(560px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(10,14,20,.5)}
+dialog form{padding:16px;display:grid;gap:12px}
+dialog h3{margin:0;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.05em}
+dialog textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.dlgact{display:flex;justify-content:flex-end;gap:8px}
+.gallery h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.05em;font-size:16px;margin:8px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;z-index:70;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.acctwrap{position:relative;flex:none;margin-left:auto}
+@media (max-width:560px){.jobsel{order:3;flex-basis:100%}}
+.field label.plain{display:flex;gap:8px;align-items:center;font-weight:500}
+.field label.plain input{width:auto;flex:none}
+.field select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.acctbtn{width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--chalk-soft);color:var(--chalk);border:1px solid var(--line);cursor:pointer}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:40;display:grid}
+.menu .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;display:block}
+.menu .who b{display:block;color:var(--ink);font-size:14px}
+.menu button{background:none;border:0;text-align:left;padding:10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--paper)}
+.menu button.danger{color:var(--danger)}
+dialog.wide{width:min(780px,calc(100% - 24px))}
+dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
+.stagelist{display:grid;gap:10px}
+.stagecard{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);display:grid;gap:8px}
+.stagehead{display:flex;gap:6px;align-items:center}
+.stagehead .num{font-family:var(--f-display);font-weight:700;color:var(--muted);min-width:22px}
+.stagehead input{flex:1;min-width:0;font-weight:600}
+.stagecard textarea{min-height:84px;font-family:var(--f-body);font-size:14px}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;cursor:pointer;color:var(--muted);flex:none;font-size:14px}
+.iconbtn:hover{color:var(--ink)}
+.hint{margin:0;color:var(--muted);font-size:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+.users{display:grid;gap:8px}
+.urow{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--paper)}
+.urow .top2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.urow .nm{flex:1;min-width:160px}
+.urow .nm b{display:block}
+.urow .nm small{color:var(--muted)}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:var(--chalk-soft);color:var(--chalk)}
+.tag.off{background:var(--line);color:var(--muted)}
+.dangerzone{border:1px solid var(--danger);border-radius:10px;padding:12px;display:grid;gap:8px}
+.dangerzone h4{margin:0;color:var(--danger)}
+[hidden]{display:none!important}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.login{max-width:380px;margin:40px auto;display:grid;gap:12px}
+.login h2{margin:0;font-family:var(--f-display);text-transform:uppercase;letter-spacing:.05em}
+.login .err{color:var(--danger);font-weight:600;margin:0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="toprow">
+      <div class="brand"><i aria-hidden="true"></i>Site Log</div>
+      <div class="jobsel">
+        <label for="job" class="sr" hidden>Job</label>
+        <select id="job" aria-label="Job"></select>
+        <button class="btn" id="editJobBtn" type="button" title="Edit or delete this job" aria-label="Edit or delete this job" hidden>✎</button>
+        <button class="btn" id="newJobBtn" type="button">+ Job</button>
+      </div>
+      <div class="acctwrap" id="acctWrap" hidden>
+        <button class="acctbtn" id="acctBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Account and sign out">?</button>
+        <div class="menu" id="acctMenu" role="menu" hidden>
+          <div class="who"><b id="acctName"></b><span id="acctEmail"></span><br><span id="acctOrg"></span></div>
+          <button type="button" role="menuitem" id="mTeam" hidden>👥 Team &amp; user accounts</button>
+          <button type="button" role="menuitem" id="mPass">🔑 Change my password</button>
+          <button type="button" role="menuitem" class="danger" id="mSignOut">⏻ Sign out</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress">
+      <div class="pmeta"><span id="pAddr">Loading your jobs…</span><span><b id="pCount">0 / 0</b> tasks done · <b id="pPct">0%</b> · <b id="pPhotos">0</b> photos &amp; files</span></div>
+      <div class="bar" role="progressbar" aria-label="Job progress" aria-valuemin="0" aria-valuemax="100"><span id="pBar" style="width:0%"></span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="notice" id="status">Connecting to your saved jobs…</div>
+</main>
+
+<dialog id="importDlg">
+  <form method="dialog" id="importForm">
+    <h3>Import a task list</h3>
+    <p style="margin:0;color:var(--muted);font-size:13px">One task per line. Start a line with <b>#</b> to begin a new stage. Add <b>| who</b> after a task to set who does it.</p>
+    <div class="field"><label for="importText">Tasks</label>
+      <textarea id="importText" placeholder="# Framing&#10;Frame bedroom walls | Framer&#10;Install blocking for TV mounts | Framer&#10;# Electrical rough-in&#10;Mount sub-panel | Electrician"></textarea></div>
+    <div class="field"><label for="importFile">Or load a .txt / .csv file (stage, task, who)</label><input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv"></div>
+    <div class="dlgact"><button class="btn" value="cancel" type="button" id="importCancel">Cancel</button><button class="btn primary" type="submit" id="importGo">Add tasks</button></div>
+  </form>
+</dialog>
+
+<dialog id="jobDlg" class="wide">
+  <form method="dialog" id="jobForm">
+    <h3>New job</h3>
+    <div class="row2">
+      <div class="field"><label for="jobName">Job name</label><input id="jobName" required placeholder="e.g. Smith backyard fence"></div>
+      <div class="field"><label for="jobAddr">Address</label><input id="jobAddr" placeholder="Street, town"></div>
+    </div>
+    <div class="field"><label for="jobType">Type of job</label><select id="jobType"></select>
+      <p class="hint" id="jobTypeHint">Picking a type fills in its stages and tasks below. Change anything before you create the job.</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <b>Stages and tasks</b>
+      <span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" type="button" id="stImport">Import a list…</button><button class="btn" type="button" id="stAdd">+ Add stage</button></span>
+    </div>
+    <p class="hint">One task per line. Add <b>| who</b> after a task to say who does it, e.g. <i>Set posts in concrete | Crew</i>.</p>
+    <div class="stagelist" id="stageList"></div>
+    <div class="field"><label class="plain"><input type="checkbox" id="saveType"> Save these stages as a job type I can pick next time</label>
+      <input id="saveTypeName" placeholder="Name for this job type, e.g. Garage build" hidden></div>
+    <div class="dlgact"><button class="btn" type="button" id="jobCancel">Cancel</button><button class="btn primary" type="submit" id="jobGo">Create job</button></div>
+  </form>
+</dialog>
+
+<dialog id="editJobDlg">
+  <form method="dialog" id="editJobForm">
+    <h3>Edit job</h3>
+    <div class="field"><label for="ejName">Job name</label><input id="ejName" required></div>
+    <div class="field"><label for="ejAddr">Address</label><input id="ejAddr"></div>
+    <div class="dlgact"><button class="btn" type="button" id="ejCancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+    <div class="dangerzone">
+      <h4>Delete this job</h4>
+      <p class="hint" id="ejDelInfo"></p>
+      <div><button class="btn danger" type="button" id="ejDelete">Delete job</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="teamDlg" class="wide">
+  <form method="dialog" id="teamForm">
+    <h3>Team &amp; user accounts</h3>
+    <div class="field"><label for="orgName">Company name</label>
+      <div style="display:flex;gap:8px"><input id="orgName" style="flex:1"><button class="btn" type="button" id="orgSave">Save</button></div></div>
+    <p class="hint"><b>Owner</b> and <b>Admin</b> can manage users. <b>Member</b> can work on jobs, tasks and photos. A deleted user's jobs, tasks and photos stay.</p>
+    <div class="users" id="userList"><p class="hint">Loading…</p></div>
+    <div class="stagecard">
+      <b>Add a user</b>
+      <div class="row2">
+        <div class="field"><label for="nuName">Name</label><input id="nuName"></div>
+        <div class="field"><label for="nuEmail">Email (their login)</label><input id="nuEmail" type="email" autocomplete="off"></div>
+        <div class="field"><label for="nuPass">Temporary password (10+ characters)</label><input id="nuPass" type="text" autocomplete="off"></div>
+        <div class="field"><label for="nuRole">Role</label><select id="nuRole"><option value="member">Member</option><option value="admin">Admin</option><option value="owner">Owner</option></select></div>
+      </div>
+      <p class="hint">Give them the temporary password. They can change it from their account menu.</p>
+      <div><button class="btn primary" type="button" id="nuAdd">Add user</button></div>
+    </div>
+    <div class="dlgact"><button class="btn" type="button" id="teamClose">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="passDlg">
+  <form method="dialog" id="passForm">
+    <h3>Change my password</h3>
+    <div class="field"><label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="pwNew">New password (10+ characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="dlgact"><button class="btn" type="button" id="pwCancel">Cancel</button><button class="btn primary" type="submit">Change password</button></div>
+  </form>
+</dialog>
+
+<dialog id="msgDlg" class="msg" aria-live="polite">
+  <div class="msgbody">
+    <div class="spin" id="msgSpin" hidden></div>
+    <div class="msgicon" id="msgIcon" hidden></div>
+    <h3 id="msgTitle"></h3>
+    <p id="msgText"></p>
+    <div class="dlgact" id="msgBtns"><button class="btn" type="button" id="msgCancel">Cancel</button><button class="btn primary" type="button" id="msgOk">OK</button></div>
+  </div>
+</dialog>
+<input id="camIn" type="file" accept="image/*" capture="environment" hidden>
+<input id="upIn" type="file" multiple hidden>
+<input id="repIn" type="file" hidden>
+
+<script src="js/api.js?v=2.2.1"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // ---------- message box: confirm (Cancel + red button), notice (OK), and "please wait" (no buttons)
+  // One dialog for every confirmation and result in the app.
+  const MSG = { done: null, busy: false };
+  function msgBox({ title, text = '', ok = 'OK', cancel = null, danger = false, busy = false, icon = '' }) {
+    const d = $('#msgDlg');
+    if (MSG.done) { const f = MSG.done; MSG.done = null; f(false); }
+    MSG.busy = busy;
+    $('#msgTitle').textContent = title; $('#msgText').textContent = text; $('#msgText').hidden = !text;
+    $('#msgSpin').hidden = !busy; $('#msgIcon').hidden = !icon; $('#msgIcon').textContent = icon;
+    $('#msgBtns').hidden = busy;
+    $('#msgCancel').hidden = !cancel; $('#msgCancel').textContent = cancel || 'Cancel';
+    const o = $('#msgOk'); o.textContent = ok; o.className = 'btn ' + (danger ? 'danger' : 'primary');
+    if (!d.open) d.showModal(); else { d.close(); d.showModal(); }
+    if (!busy) setTimeout(() => (cancel ? $('#msgCancel') : o).focus(), 0);
+    return new Promise(res => { MSG.done = res; });
+  }
+  function msgClose(result = false) { const d = $('#msgDlg'); MSG.busy = false; if (d.open) d.close(); if (MSG.done) { const f = MSG.done; MSG.done = null; f(result); } }
+  const notice = (title, text = '', icon = '✅') => msgBox({ title, text, icon });
+  const problem = (title, text = '') => msgBox({ title, text, icon: '⚠️' });
+  const askDelete = (title, text, ok = 'Delete') => msgBox({ title, text, ok, cancel: 'Cancel', danger: true });
+  const pleaseWait = (title, text = 'Please wait…') => { msgBox({ title, text, busy: true }); };
+  const waitText = (text) => { $('#msgText').textContent = text; $('#msgText').hidden = !text; };
+  const S = { db: null, assets: null, jobs: [], tasks: [], photos: [], jobId: null, filter: 'all', q: '', open: new Set(), openTask: null, viewer: null, selfHosted: false, user: null, loaded: { jobs: false, tasks: false, photos: false }, canWrite: true };
+  try { S.jobId = localStorage.getItem('sitelog.job'); S.filter = localStorage.getItem('sitelog.filter') || 'all'; } catch (e) {}
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const toast = (msg) => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); };
+  const fmtDate = (iso) => { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const checkSvg = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const OFFICE = { docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', doc: 'application/msword', xls: 'application/vnd.ms-excel' };
+  const BASE_TYPES = { pdf: 'application/pdf', csv: 'text/csv', txt: 'text/plain', md: 'text/markdown', json: 'application/json', mp4: 'video/mp4', webm: 'video/webm' };
+  const extTypes = () => S.selfHosted ? { ...BASE_TYPES, mov: 'video/quicktime', ...OFFICE } : BASE_TYPES;
+  const typeOfFile = (f) => { const ext = (String(f.name || '').split('.').pop() || '').toLowerCase(); return extTypes()[ext] || f.type || ''; };
+  const okFileType = (t) => t.startsWith('image/') && t !== 'image/svg+xml' || Object.values(extTypes()).includes(t);
+  const ACCEPT = () => 'image/*,application/pdf,video/mp4,video/webm,.pdf,.csv,.txt,.md,.json' + (S.selfHosted ? ',.mov,.docx,.xlsx,.pptx,.doc,.xls' : '');
+  const SKIP_MSG = () => S.selfHosted ? "That file type isn't supported." : "That file type isn't supported. Save Word or Excel files as PDF.";
+  // Name sent with an upload, with an extension that matches what is actually uploaded (photos are re-saved as JPEG).
+  const uploadName = (f, blob) => { const n = f.name || 'file'; return blob.type === 'image/jpeg' && blob !== f ? n.replace(/\.[^.]+$/, '') + '.jpg' : n; };
+
+  // ---------- derived data
+  const jobTasks = () => S.tasks.filter(t => t.jobId === S.jobId);
+  const jobPhotos = () => S.photos.filter(p => p.jobId === S.jobId);
+  function stagesOf(tasks) {
+    const m = new Map();
+    tasks.forEach(t => { const k = (t.stageOrder ?? 999) + '|' + t.stage; if (!m.has(k)) m.set(k, { name: t.stage, order: t.stageOrder ?? 999, tasks: [] }); m.get(k).tasks.push(t); });
+    const arr = [...m.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+    arr.forEach(s => s.tasks.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.title).localeCompare(String(b.title))));
+    return arr;
+  }
+
+  // ---------- render
+  function renderHeader() {
+    const sel = $('#job');
+    const opts = S.jobs.slice().sort((a, b) => (a.sort ?? 99) - (b.sort ?? 99) || String(a.name).localeCompare(String(b.name)));
+    sel.innerHTML = opts.map(j => `<option value="${esc(j.id)}">${esc(j.name)}</option>`).join('');
+    if (!opts.find(j => j.id === S.jobId) && opts[0]) S.jobId = opts[0].id;
+    sel.value = S.jobId || '';
+    const job = S.jobs.find(j => j.id === S.jobId);
+    const tasks = jobTasks(), done = tasks.filter(t => t.done).length, pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+    $('#pAddr').textContent = job ? (job.address || job.name) : (S.loaded.jobs ? 'No jobs yet' : 'Loading your jobs…');
+    $('#editJobBtn').hidden = !(job && S.canWrite && S.db);
+    $('#pCount').textContent = `${done} / ${tasks.length}`;
+    $('#pPct').textContent = pct + '%';
+    $('#pPhotos').textContent = jobPhotos().length;
+    $('#pBar').style.width = pct + '%';
+    $('.bar').setAttribute('aria-valuenow', pct);
+  }
+
+  function render() {
+    renderHeader();
+    const main = $('#main');
+    if (!S.db) return;
+    if (!S.loaded.jobs || !S.loaded.tasks) { main.innerHTML = '<div class="notice" id="status">Loading your jobs…</div>'; return; }
+    if (!S.jobs.length) {
+      main.innerHTML = `<div class="panel empty"><h2>No jobs yet</h2><p>Create a job to start tracking tasks and photos.</p><button class="btn primary" data-act="newjob">+ Create a job</button></div>`;
+      return;
+    }
+    const tasks = jobTasks(), stages = stagesOf(tasks), photos = jobPhotos();
+    const photosByTask = new Map(); photos.forEach(p => { if (!photosByTask.has(p.taskId)) photosByTask.set(p.taskId, []); photosByTask.get(p.taskId).push(p); });
+    const next = stages.flatMap(s => s.tasks.filter(t => !t.done).map(t => ({ t, s }))).slice(0, 4);
+    const q = S.q.trim().toLowerCase();
+    const match = (t) => (S.filter === 'all' || (S.filter === 'open' ? !t.done : S.filter === 'done' ? t.done : (photosByTask.get(t.id) || []).length)) &&
+      (!q || [t.title, t.detail, t.who, t.notes].join(' ').toLowerCase().includes(q));
+    const writable = S.canWrite;
+
+    let html = '';
+    if (!writable) html += `<div class="notice warn">You can view this log but not change it. Ask the owner for edit access to tick tasks or add photos.</div>`;
+    if (!S.assets && writable) html += `<div class="notice warn">Photo uploads aren't available in this view. Open the log from your own claude.ai account to add photos.</div>`;
+    html += `<section class="overview">
+      <div class="panel next"><h2>Next up</h2>${next.length ? '<ul>' + next.map(({ t, s }) => `<li><span class="tag">${s.order < 999 ? 'Stage ' + s.order : 'Task'}</span><div><button data-open="${esc(t.id)}">${esc(t.title)}</button><div class="tdet">${esc(t.who)}</div></div></li>`).join('') + '</ul>' : '<p class="tdet">Every task is done. Nice work.</p>'}</div>
+      <div class="panel"><h2>Stages</h2><div class="stagegrid">${stages.map(s => { const d = s.tasks.filter(t => t.done).length; const cls = d === s.tasks.length ? 'full' : d ? 'part' : ''; return `<button class="chip ${cls}" data-jump="${esc(s.order + '|' + s.name)}" title="${esc(s.name)}: ${d} of ${s.tasks.length} done"><small>${s.order < 999 ? 'ST ' + s.order : '—'}</small><b>${d}/${s.tasks.length}</b></button>`; }).join('')}</div></div>
+    </section>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Filter tasks">${[['all', 'All'], ['open', 'To do'], ['done', 'Done'], ['photos', 'With photos/files']].map(([k, l]) => `<button data-filter="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join('')}</div>
+      <input class="search" id="search" type="search" placeholder="Search tasks, trades, notes" value="${esc(S.q)}" aria-label="Search tasks">
+      ${writable ? '<button class="btn" data-act="import">Import task list</button>' : ''}
+    </div>`;
+    if (!stages.length) html += `<div class="panel empty"><p>This job has no tasks yet.</p>${writable ? '<button class="btn primary" data-act="import">Import a task list</button>' : ''}</div>`;
+    stages.forEach(s => {
+      const key = s.order + '|' + s.name, d = s.tasks.filter(t => t.done).length, list = s.tasks.filter(match);
+      if ((q || S.filter !== 'all') && !list.length) return;
+      const isOpen = S.open.has(key) || !!q || S.filter !== 'all';
+      html += `<details class="stage ${d === s.tasks.length ? 'complete' : ''}" data-key="${esc(key)}" ${isOpen ? 'open' : ''}>
+        <summary><span class="snum">${d === s.tasks.length ? '✓' : (s.order < 999 ? s.order : '•')}</span><span class="stitle">${esc(s.name)}<small>${d} of ${s.tasks.length} done</small></span><span class="mini" aria-hidden="true"><span style="width:${Math.round(d / s.tasks.length * 100)}%"></span></span><span class="caret" aria-hidden="true">▶</span></summary>
+        <div class="tasks">${list.map(t => { const ph = photosByTask.get(t.id) || []; return `<div class="task ${t.done ? 'done' : ''}">
+          <button class="check" data-toggle="${esc(t.id)}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}" ${writable ? '' : 'disabled'}>${checkSvg}</button>
+          <button class="tbody" data-open="${esc(t.id)}"><span class="ttl">${esc(t.title)}</span>${t.detail ? `<span class="tdet">${esc(t.detail)}</span>` : ''}
+            <span class="tmeta">${t.who ? `<span class="pill">${esc(t.who)}</span>` : ''}${(() => { const im = ph.filter(x => x.kind !== 'file').length, fi = ph.length - im; return (im ? `<span class="pill ph">${im} photo${im > 1 ? 's' : ''}</span>` : '') + (fi ? `<span class="pill ph">${fi} file${fi > 1 ? 's' : ''}</span>` : ''); })()}${t.done && t.doneAt ? `<span class="pill dt">Done ${esc(fmtDate(t.doneAt))}</span>` : ''}${t.notes ? '<span class="pill">Notes</span>' : ''}</span></button>
+          <span class="thumbs">${ph.filter(p => p.kind !== 'file').slice(0, 2).map(p => `<img src="${esc(p.url)}" alt="View photo" data-view="${esc(p.id)}" loading="lazy">`).join('')}</span>
+        </div>`; }).join('')}</div>
+        ${writable && S.filter === 'all' && !q ? `<form class="addtask" data-stage="${esc(key)}"><input name="t" placeholder="Add a task to this stage" aria-label="New task in ${esc(s.name)}"><button class="btn" type="submit">Add</button></form>` : ''}
+      </details>`;
+    });
+    const focusSearch = document.activeElement && document.activeElement.id === 'search';
+    const pos = focusSearch ? document.activeElement.selectionStart : 0;
+    main.innerHTML = html;
+    if (focusSearch) { const el = $('#search'); el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
+    renderDrawer();
+  }
+
+  function renderDrawer() {
+    document.querySelectorAll('.scrim,.drawer').forEach(e => e.remove());
+    const t = S.tasks.find(x => x.id === S.openTask);
+    if (!t) return;
+    $('#upIn').accept = ACCEPT();
+    const writable = S.canWrite;
+    const ph = S.photos.filter(p => p.taskId === t.id).sort((a, b) => String(a.takenAt).localeCompare(String(b.takenAt)));
+    const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.dataset.act = 'close';
+    const d = document.createElement('aside'); d.className = 'drawer'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Task details');
+    d.innerHTML = `<div class="dhead"><div style="flex:1;min-width:0"><span class="eyebrow">${esc(t.stage)}</span><h3>${esc(t.title)}</h3></div><button class="btn ghost" data-act="close" aria-label="Close">✕</button></div>
+    <div class="dbody">
+      <div class="donebar"><button class="check" data-toggle="${esc(t.id)}" style="${t.done ? 'background:var(--done);border-color:var(--done)' : ''}" ${writable ? '' : 'disabled'} aria-label="${t.done ? 'Mark not done' : 'Mark done'}">${checkSvg.replace('aria-hidden', `style="opacity:${t.done ? 1 : 0}" aria-hidden`)}</button><div><b>${t.done ? 'Done' : 'Not done yet'}</b><div class="tdet">${t.done && t.doneAt ? 'Completed ' + esc(fmtDate(t.doneAt)) : 'Tap the box when this task is finished.'}</div></div></div>
+      ${writable ? editBox(t) : (t.detail ? `<p style="margin:0">${esc(t.detail)}</p>` : '')}
+      ${t.tip ? `<div class="tip">${esc(t.tip)}</div>` : ''}
+      <div class="field"><label>Photos &amp; files (${ph.length})</label>
+        ${S.assets && writable ? `<div class="camrow"><label class="btn primary" for="camIn">📷 Take photo</label><label class="btn" for="upIn">📎 Upload photos or files</label></div>
+        <div class="tdet">${S.selfHosted ? 'Photos, PDFs, videos, Word, Excel, text and CSV files.' : 'Photos, PDFs, videos (MP4/WebM) and text or CSV files, up to 20 MB each. Save Word or Excel files as PDF first.'}</div>
+        <div class="upl" id="upl" hidden></div>` : ''}
+        ${ph.length ? `<div class="photos">${ph.map(p => `<div class="photo">${p.kind === 'file' ? fileCard(p) : `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Task photo')}" data-view="${esc(p.id)}" loading="lazy">`}
+          ${writable ? `${p.kind === 'file' ? `<input value="${esc(p.name)}" placeholder="File name" data-fname="${esc(p.id)}" aria-label="File name">` : ''}<input value="${esc(p.caption)}" placeholder="Add a caption" data-cap="${esc(p.id)}" aria-label="Caption">
+          <select data-move="${esc(p.id)}" aria-label="Move to another task">${moveOptions(t.id)}</select>
+          <div class="pacts"><button type="button" data-replace="${esc(p.id)}">Replace</button></div>` : (p.caption ? `<span class="tdet">${esc(p.caption)}</span>` : '')}
+          <div class="pfoot"><span>${esc(fmtDate(p.takenAt))}</span>${writable ? `<button type="button" class="pdel" data-delphoto="${esc(p.id)}">Delete</button>` : ''}</div></div>`).join('')}</div>` : '<p class="tdet" style="margin:0">No photos or files yet.</p>'}
+      </div>
+      <div class="row2">
+        <div class="field"><label for="fWho">Who</label><input id="fWho" value="${esc(t.who)}" ${writable ? '' : 'readonly'}></div>
+        <div class="field"><label for="fDate">Date done</label><input id="fDate" type="date" value="${t.doneAt ? esc(String(t.doneAt).slice(0, 10)) : ''}" ${writable ? '' : 'readonly'}></div>
+      </div>
+      <div class="field"><label for="fNotes">Notes</label><textarea id="fNotes" placeholder="Inspection results, measurements, who you spoke to…" ${writable ? '' : 'readonly'}>${esc(t.notes)}</textarea></div>
+      ${writable ? `<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn danger" data-deltask="${esc(t.id)}">Delete task</button><button class="btn primary" data-act="close">Done</button></div>` : ''}
+    </div>`;
+    document.body.append(scrim, d);
+  }
+
+  function editBox(t) {
+    const stages = stagesOf(jobTasks());
+    return `<div class="editbox"><div class="field"><label for="fTitle">Task name</label><input id="fTitle" value="${esc(t.title)}"></div>
+      <div class="field"><label for="fDetail">Details</label><textarea id="fDetail" style="min-height:60px">${esc(t.detail)}</textarea></div>
+      <div class="field"><label for="fStage">Stage</label><select id="fStage">${stages.map(s => `<option value="${esc(s.order + '|' + s.name)}" ${s.name === t.stage ? 'selected' : ''}>${s.order < 999 ? s.order + '. ' : ''}${esc(s.name)}</option>`).join('')}<option value="__new">+ New stage…</option></select>
+      <input id="fNewStage" placeholder="New stage name, then press Enter" hidden></div></div>`;
+  }
+  function moveOptions(currentId) {
+    return '<option value="">Move to another task…</option>' + stagesOf(jobTasks()).map(s => `<optgroup label="${esc((s.order < 999 ? s.order + '. ' : '') + s.name)}">${s.tasks.filter(x => x.id !== currentId).map(x => `<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}</optgroup>`).join('');
+  }
+  async function moveTaskToStage(id, stage, stageOrder) {
+    const t = S.tasks.find(x => x.id === id); if (!t || t.stage === stage) return;
+    const order = Math.max(0, ...jobTasks().filter(x => x.stage === stage).map(x => x.order || 0)) + 1;
+    try { await taskRef(id).update({ stage, stageOrder, order }); S.open.add(stageOrder + '|' + stage); toast('Moved to ' + stage); } catch (e) { toast("Couldn't move the task."); }
+  }
+  async function replaceAttachment(pid, file) {
+    const p = S.photos.find(x => x.id === pid); if (!p || !file || !S.assets) return;
+    const ty = typeOfFile(file);
+    if (!okFileType(ty)) { problem("That file can't be added", SKIP_MSG()); return; }
+    const isImg = ty.startsWith('image/') && ty !== 'image/svg+xml';
+    pleaseWait('File uploading', 'Replacing the file. Please wait…');
+    try {
+      const blob = isImg ? await shrink(file) : (file.type === ty ? file : new Blob([file], { type: ty }));
+      const a = await S.assets.upload(blob, uploadName(file, blob));
+      await S.db.doc('photos/' + pid).update({ assetId: a.id, url: a.url, kind: isImg ? 'image' : 'file', name: uploadName(file, blob) || p.name || 'file', contentType: a.contentType || ty, size: a.sizeBytes || file.size || 0, takenAt: new Date().toISOString() });
+      if (p.assetId) S.assets.delete(p.assetId).catch(() => {});
+      try { await window.SiteLogBackend?.refresh?.(); } catch (e) {}
+      notice('Upload completed', 'The file was replaced.');
+    } catch (e) { problem("Couldn't replace that file", e?.code === 'too_large' ? (S.selfHosted ? (e.message || 'That file is too large.') : 'That file is over 20 MB.') : e?.code === 'unsupported_type' ? (e.message || SKIP_MSG()) : 'Check your connection and try again.'); }
+  }
+  function fileCard(p) {
+    const ext = (String(p.name || '').split('.').pop() || 'file').slice(0, 4).toUpperCase();
+    const kb = p.size ? (p.size > 1048576 ? (p.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(p.size / 1024)) + ' KB') : '';
+    return `<button type="button" class="filecard" data-view="${esc(p.id)}" style="text-align:left;font:inherit;cursor:pointer"><span class="ext">${esc(ext)}</span><span class="fname">${esc(p.name || 'File')}</span><span class="tdet">${esc(kb)}${kb ? ' · ' : ''}View</span></button>`;
+  }
+  function viewList() {
+    const p = S.photos.find(x => x.id === S.viewer); if (!p) return [];
+    return S.photos.filter(x => x.taskId === p.taskId).sort((a, b) => String(a.takenAt).localeCompare(String(b.takenAt)));
+  }
+  function kindOf(p) {
+    const ct = String(p.contentType || ''), ext = String(p.name || '').split('.').pop().toLowerCase();
+    if (p.kind !== 'file' || ct.startsWith('image/')) return 'image';
+    if (ct === 'application/pdf' || ext === 'pdf') return 'pdf';
+    if (ct.startsWith('video/') || ext === 'mp4' || ext === 'webm') return 'video';
+    if (ct === 'text/csv' || ext === 'csv') return 'csv';
+    if (ct.startsWith('text/') || ct === 'application/json' || ['txt', 'md', 'json'].includes(ext)) return 'text';
+    return 'other';
+  }
+  let pdfLib = null;
+  function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+  async function getPdfLib() {
+    if (pdfLib) return pdfLib;
+    if (S.selfHosted) { // served from this server, with a background worker
+      await loadScript('vendor/pdfjs/pdf.min.js');
+      pdfLib = window.pdfjsLib; pdfLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js'; return pdfLib;
+    }
+    const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    await loadScript(base + 'pdf.worker.min.js'); // runs the PDF engine on the page itself (no separate worker)
+    await loadScript(base + 'pdf.min.js');
+    pdfLib = window.pdfjsLib; return pdfLib;
+  }
+  function csvTable(text) {
+    const rows = text.split(/\r?\n/).filter(l => l.length).slice(0, 2000).map(l => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).filter((c, i, arr) => !(c === '' && i === arr.length - 1)).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"')));
+    if (!rows.length) return '<p>Empty file.</p>';
+    return `<table><thead><tr>${rows[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  let viewToken = 0;
+  async function renderViewer() {
+    document.querySelectorAll('.viewer').forEach(e => e.remove());
+    const p = S.photos.find(x => x.id === S.viewer); if (!p) return;
+    const list = viewList(), i = list.findIndex(x => x.id === p.id), t = S.tasks.find(x => x.id === p.taskId);
+    const k = kindOf(p), href = /^(https:\/\/|\/_blob\/)/.test(String(p.url)) ? p.url : '#';
+    const v = document.createElement('div'); v.className = 'viewer'; v.dataset.act = 'closeviewer'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Viewer');
+    v.innerHTML = `<div class="vbar"><div class="vt">${esc(k === 'image' ? (p.caption || 'Photo') : (p.name || 'File'))}<small>${esc(t ? t.title : '')} · ${i + 1} of ${list.length}</small></div>
+        <button class="vbtn" data-vopen="1" title="Or double-click the file">Open in new window</button>${S.downloads ? `<button class="vbtn" data-vsave="1" title="Save it to open in Adobe or another app">Download</button>` : ''}<button class="vbtn" data-act="closeviewer">✕ Close</button></div>
+      <div class="vstage" id="vstage"><div class="vmsg">Loading…</div></div>
+      <div class="vfoot"><button class="vbtn" data-vnav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Previous</button><p>${esc(k === 'image' ? '' : (p.caption || ''))}${esc(fmtDate(p.takenAt) ? (k === 'image' || !p.caption ? '' : ' · ') + fmtDate(p.takenAt) : '')}</p><button class="vbtn" data-vnav="1" ${i >= list.length - 1 ? 'disabled' : ''}>Next ›</button></div>`;
+    document.body.appendChild(v);
+    const stage = v.querySelector('#vstage'), my = ++viewToken;
+    const fail = (msg) => { if (my === viewToken) stage.innerHTML = `<div class="vmsg">${esc(msg)}<br><br>Use "Open in new window" or "Download" to open it in another app.</div>`; };
+    try {
+      if (k === 'image') {
+        stage.innerHTML = `<img src="${esc(p.url)}" alt="${esc(p.caption || 'Task photo')}" id="vimg">`;
+        stage.querySelector('img').addEventListener('click', (e) => e.currentTarget.classList.toggle('zoom'));
+      } else if (k === 'video') {
+        stage.innerHTML = `<video src="${esc(p.url)}" controls playsinline></video>`;
+      } else if (k === 'pdf') {
+        const lib = await getPdfLib(); if (my !== viewToken) return;
+        const buf = await (await fetch(p.url)).arrayBuffer();
+        const doc = await lib.getDocument({ data: buf }).promise; if (my !== viewToken) return;
+        stage.innerHTML = `<div class="vpdf"></div>`; const wrap = stage.firstChild;
+        const width = Math.min(stage.clientWidth - 8, 1000), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for (let n = 1; n <= Math.min(doc.numPages, 60); n++) {
+          const page = await doc.getPage(n); if (my !== viewToken) return;
+          const vp0 = page.getViewport({ scale: 1 }), scale = width / vp0.width, vp = page.getViewport({ scale: scale * dpr });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = Math.round(vp.width / dpr) + 'px';
+          c.setAttribute('aria-label', `Page ${n}`); wrap.appendChild(c);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        }
+        if (doc.numPages > 60) wrap.insertAdjacentHTML('beforeend', `<div class="vmsg">Showing the first 60 of ${doc.numPages} pages.</div>`);
+      } else if (k === 'other') {
+        stage.innerHTML = `<div class="vmsg"><b>${esc(p.name || 'File')}</b><br><br>This type of file can't be previewed here.<br>Use <b>Open in new window</b> or <b>Download</b> to open it in Word, Excel or another app.</div>`;
+      } else {
+        const text = await (await fetch(p.url)).text(); if (my !== viewToken) return;
+        stage.innerHTML = `<div class="vtext">${k === 'csv' ? csvTable(text) : `<pre>${esc(text.slice(0, 500000))}</pre>`}</div>`;
+      }
+    } catch (e) { fail("This file couldn't be shown here."); }
+  }
+  function absUrl(p) { const u = String(p?.url || ''); if (!(S.selfHosted ? /^(https:\/\/|api\/)/ : /^(https:\/\/|\/_blob\/)/).test(u)) return null; try { return new URL(u, location.href).href; } catch (e) { return null; } }
+  function fileName(p) {
+    const k = kindOf(p); let n = String(p.name || p.caption || (k === 'image' ? 'photo' : 'file')).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120) || 'file';
+    if (!/\.[a-z0-9]{2,5}$/i.test(n)) { const ct = String(p.contentType || ''); n += k === 'image' ? (ct.includes('png') ? '.png' : ct.includes('webp') ? '.webp' : ct.includes('gif') ? '.gif' : '.jpg') : k === 'pdf' ? '.pdf' : k === 'video' ? (ct.includes('webm') ? '.webm' : '.mp4') : k === 'csv' ? '.csv' : ct.includes('json') ? '.json' : ct.includes('markdown') ? '.md' : '.txt'; }
+    return n;
+  }
+  function openExternal(p) {
+    const u = absUrl(p); if (!u) { toast("This file can't be opened outside the app."); return; }
+    let w = null; try { w = window.open(u, '_blank'); if (w) w.opener = null; } catch (e) {}
+    if (!w) toast(S.downloads ? 'Your browser blocked the new window. Use Download instead.' : 'Your browser blocked the new window.');
+  }
+  async function downloadFile(p) {
+    if (!S.downloads) { openExternal(p); return; }
+    if (S.selfHosted) { const u = absUrl(p); if (u) S.downloads.save({ url: u }); return; }
+    try {
+      toast('Preparing download…');
+      const blob = await (await fetch(p.url)).blob();
+      await S.downloads.save({ filename: fileName(p), data: blob });
+      toast('Downloaded. Open it from your Downloads folder.');
+    } catch (e) {
+      const c = e?.code;
+      if (c === 'declined') return;
+      toast(c === 'rate_limited' ? 'A download is already waiting for you to confirm.' : c === 'rejected_extension' ? "This file type can't be downloaded here. Try Open in new window." : "Couldn't download that file. Try Open in new window.");
+    }
+  }
+  function navViewer(d) { const list = viewList(), i = list.findIndex(x => x.id === S.viewer), n = list[i + d]; if (n) { S.viewer = n.id; renderViewer(); } }
+
+  // ---------- writes
+  const taskRef = (id) => S.db.doc('tasks/' + id);
+  async function toggle(id) {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const done = !t.done;
+    try { await taskRef(id).update({ done, doneAt: done ? new Date().toISOString() : null }); }
+    catch (e) { toast(e?.code === 'not_granted' ? "You don't have edit access." : "Couldn't save. Check your connection."); }
+  }
+  async function saveField(id, field, value) {
+    const t = S.tasks.find(x => x.id === id); if (!t || (t[field] ?? '') === value) return;
+    try { await taskRef(id).update({ [field]: value }); toast('Saved'); } catch (e) { toast("Couldn't save that change."); }
+  }
+  async function addTask(stageKey, title) {
+    const [order, ...rest] = stageKey.split('|'); const stage = rest.join('|');
+    const inStage = jobTasks().filter(t => t.stage === stage);
+    const ref = S.db.collection('tasks').doc();
+    await ref.set({ jobId: S.jobId, stage, stageOrder: Number(order), order: Math.max(0, ...inStage.map(t => t.order || 0)) + 1, title, detail: '', who: '', tip: '', notes: '', done: false, doneAt: null });
+  }
+  async function shrink(file) {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', 0.82));
+    } catch (e) { return file; }
+  }
+  async function uploadPhotos(files) {
+    const t = S.tasks.find(x => x.id === S.openTask); if (!t || !S.assets) return;
+    const typeOf = typeOfFile, okType = okFileType;
+    const all = [...files], list = all.filter(f => okType(typeOf(f)));
+    const skipped = all.length - list.length, fails = [];
+    const skipMsg = skipped ? (S.selfHosted ? `${skipped} file${skipped === 1 ? ' was' : 's were'} skipped because that type of file isn't supported.` : `${skipped} file${skipped === 1 ? ' was' : 's were'} skipped. Save Word or Excel files as PDF, then upload.`) : '';
+    if (!list.length) { problem('Nothing was uploaded', skipMsg); return; }
+    const label = list.length === 1 ? (list[0].type.startsWith('image/') ? 'Photo' : 'File') : 'Files';
+    pleaseWait(`${label} uploading`, list.length > 1 ? `Uploading 1 of ${list.length}. Please wait…` : 'Please wait. Keep this screen open until it finishes.');
+    for (let i = 0; i < list.length; i++) {
+      if (list.length > 1) waitText(`Uploading ${i + 1} of ${list.length}. Please wait…`);
+      try {
+        const f = list[i], ty = typeOf(f), isImg = ty.startsWith('image/') && ty !== 'image/svg+xml';
+        const blob = isImg ? await shrink(f) : (f.type === ty ? f : new Blob([f], { type: ty }));
+        const a = await S.assets.upload(blob, uploadName(f, blob));
+        await S.db.collection('photos').doc().set({ jobId: t.jobId, taskId: t.id, assetId: a.id, url: a.url, caption: '', takenAt: new Date().toISOString(), kind: isImg ? 'image' : 'file', name: uploadName(f, blob), contentType: a.contentType || ty, size: a.sizeBytes || f.size || 0 });
+      } catch (e) {
+        fails.push(list[i].name + ': ' + (e?.code === 'quota_or_state' ? 'Photo storage is full. Delete some photos first.' : e?.code === 'too_large' ? (S.selfHosted ? (e.message || 'That file is too large.') : 'That photo is too large.') : e?.code === 'not_signed_in' ? 'You were signed out. Sign in again.' : e?.code === 'unsupported_type' ? "That file type isn't supported. Use a JPG or PNG photo." : e?.code === 'rate_limited' ? 'Too many uploads at once. Wait a moment and try again.' : e?.code === 'offline' ? 'No connection to the server.' : "Couldn't upload it."));
+      }
+    }
+    try { await window.SiteLogBackend?.refresh?.(); } catch (e) {}
+    const ok = list.length - fails.length, extra = [skipMsg, ...fails].filter(Boolean).join('\n');
+    if (!ok) { problem('Upload failed', extra); return; }
+    notice('Upload completed', `${ok} ${ok === 1 ? label.toLowerCase().replace(/s$/, '') : 'files'} added to "${t.title}".` + (extra ? '\n\nNot added:\n' + extra : ''));
+  }
+  const what = (p) => p.kind === 'file' ? 'file' : 'photo';
+  async function deletePhoto(id) {
+    const p = S.photos.find(x => x.id === id); if (!p) return;
+    if (!await askDelete(`Delete this ${what(p)}?`, (p.kind === 'file' && p.name ? `"${p.name}" ` : `This ${what(p)} `) + "will be removed from the task. This can't be undone.")) return;
+    pleaseWait(`Deleting ${what(p)}`);
+    try {
+      await S.db.doc('photos/' + id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {});
+      await window.SiteLogBackend?.refresh?.();
+      notice(what(p) === 'file' ? 'File deleted' : 'Photo deleted');
+    } catch (e) { problem(`Couldn't delete that ${what(p)}`, 'Check your connection and try again.'); }
+  }
+  async function deleteTask(id) {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const np = S.photos.filter(x => x.taskId === id).length;
+    if (!await askDelete('Delete this task?', `"${t.title}"` + (np ? ` and its ${np} photo${np === 1 ? '' : 's'} / file${np === 1 ? '' : 's'}` : '') + " will be deleted. This can't be undone.", 'Delete task')) return;
+    pleaseWait('Deleting task');
+    try {
+      for (const p of S.photos.filter(x => x.taskId === id)) { await S.db.doc('photos/' + p.id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {}); }
+      await taskRef(id).delete(); S.openTask = null; render();
+      await window.SiteLogBackend?.refresh?.();
+      notice('Task deleted', `"${t.title}" was deleted.`);
+    } catch (e) { problem("Couldn't delete that task", 'Check your connection and try again.'); }
+  }
+  function parseImport(text) {
+    const out = []; let stage = 'Imported tasks';
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const isCsv = lines.length && lines.every(l => l.includes(',')) && !lines.some(l => l.startsWith('#'));
+    lines.forEach((l, i) => {
+      if (isCsv) {
+        const cols = l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"').trim());
+        if (i === 0 && /^stage$/i.test(cols[0])) return;
+        if (cols[1]) out.push({ stage: cols[0] || stage, title: cols[1], who: cols[2] || '', detail: cols[3] || '' });
+        return;
+      }
+      if (l.startsWith('#')) { stage = l.replace(/^#+\s*/, '') || stage; return; }
+      const [title, who] = l.replace(/^[-*•☐\[\]\s]+/, '').split('|').map(s => s.trim());
+      if (title) out.push({ stage, title, who: who || '', detail: '' });
+    });
+    return out;
+  }
+  async function importTasks(items) {
+    if (!items.length) { toast('No tasks found in that list.'); return; }
+    const existing = stagesOf(jobTasks());
+    let maxOrder = Math.max(0, ...existing.map(s => s.order < 999 ? s.order : 0));
+    const stageOrder = new Map(existing.map(s => [s.name, s.order]));
+    const counters = new Map(existing.map(s => [s.name, Math.max(0, ...s.tasks.map(t => t.order || 0))]));
+    for (const it of items) {
+      if (!stageOrder.has(it.stage)) { stageOrder.set(it.stage, ++maxOrder); counters.set(it.stage, 0); }
+      const order = counters.get(it.stage) + 1; counters.set(it.stage, order);
+      await S.db.collection('tasks').doc().set({ jobId: S.jobId, stage: it.stage, stageOrder: stageOrder.get(it.stage), order, title: it.title, detail: it.detail, who: it.who, tip: '', notes: '', done: false, doneAt: null });
+    }
+    try { await window.SiteLogBackend?.refresh?.(); } catch (e) {}
+    notice('Tasks imported', `Added ${items.length} task${items.length > 1 ? 's' : ''} to this job.`);
+  }
+
+
+
+  // ---------- new job: job types + stage builder
+  const BLANK = { id: 'blank', name: 'Blank job (build my own stages)', stages: [{ name: 'Stage 1', tasks: [] }] };
+  let draft = [];   // [{name, text}]
+  const stagesToDraft = (stages) => stages.map(st => ({ name: st.name, text: (st.tasks || []).map(t => t.title + (t.who ? ' | ' + t.who : '')).join('\n') }));
+  const draftToStages = () => draft.map(d => ({ name: d.name.trim(), tasks: d.text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => { const [title, ...w] = l.replace(/^[-*•☐\[\]\s]+/, '').split('|'); return { title: title.trim(), who: w.join('|').trim() }; }).filter(t => t.title) })).filter(st => st.name || st.tasks.length);
+  function jobStages(jobId) {
+    return stagesOf(S.tasks.filter(t => t.jobId === jobId)).map(st => ({ name: st.name, tasks: st.tasks.map(t => ({ title: t.title, who: t.who || '' })) }));
+  }
+  function renderDraft() {
+    const box = $('#stageList');
+    box.innerHTML = draft.map((d, i) => `<div class="stagecard" data-si="${i}">
+      <div class="stagehead"><span class="num">${i + 1}.</span><input aria-label="Stage ${i + 1} name" data-sname="${i}" value="${esc(d.name)}" placeholder="Stage name">
+        <button type="button" class="iconbtn" data-smove="${i}|-1" title="Move up" aria-label="Move stage up" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="iconbtn" data-smove="${i}|1" title="Move down" aria-label="Move stage down" ${i === draft.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="iconbtn" data-sdel="${i}" title="Remove stage" aria-label="Remove stage">✕</button></div>
+      <textarea aria-label="Tasks for stage ${i + 1}" data-stasks="${i}" placeholder="One task per line, e.g.&#10;Dig post holes | Crew">${esc(d.text)}</textarea></div>`).join('') || '<p class="hint">No stages yet. Add one, or import a list.</p>';
+  }
+  function importIntoBuilder(items) {
+    if (!items.length) { toast('No tasks found in that list.'); return; }
+    const by = new Map(); items.forEach(it => { if (!by.has(it.stage)) by.set(it.stage, []); by.get(it.stage).push(it); });
+    if (draft.length === 1 && !draft[0].text.trim()) draft = [];
+    by.forEach((list, name) => draft.push({ name, text: list.map(t => t.title + (t.who ? ' | ' + t.who : '')).join('\n') }));
+    renderDraft(); toast(`Added ${items.length} task${items.length > 1 ? 's' : ''}`);
+  }
+  async function loadTemplates() {
+    if (!S.selfHosted) return [];
+    try { return await window.SiteLogBackend.api('templates'); } catch (e) { toast("Couldn't load the job types."); return []; }
+  }
+  async function openJobDlg() {
+    if (!S.canWrite) { toast("You don't have edit access."); return; }
+    $('#jobForm').reset(); $('#saveTypeName').hidden = true;
+    $('#saveType').closest('.field').hidden = !S.selfHosted;
+    const sel = $('#jobType');
+    sel.innerHTML = '<option value="blank">Loading job types…</option>'; draft = stagesToDraft(BLANK.stages); renderDraft();
+    $('#jobDlg').showModal();
+    S.templates = await loadTemplates();
+    const built = S.templates.filter(t => t.builtIn), mine = S.templates.filter(t => !t.builtIn);
+    const jobsWithTasks = S.jobs.filter(j => S.tasks.some(t => t.jobId === j.id));
+    sel.innerHTML = `<option value="blank">${esc(BLANK.name)}</option>`
+      + (built.length ? `<optgroup label="Job types">${built.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>` : '')
+      + (mine.length ? `<optgroup label="My saved job types">${mine.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</optgroup>` : '')
+      + (jobsWithTasks.length ? `<optgroup label="Copy stages from one of my jobs">${jobsWithTasks.map(j => `<option value="job:${esc(j.id)}">${esc(j.name)}</option>`).join('')}</optgroup>` : '');
+    $('#jobTypeHint').textContent = 'Picking a type fills in its stages and tasks below. Change anything before you create the job.';
+  }
+  function pickType(v) {
+    if (v === 'blank') { draft = stagesToDraft(BLANK.stages); $('#jobTypeHint').textContent = 'Add your own stages and tasks below, or import a list.'; }
+    else if (v.startsWith('job:')) { draft = stagesToDraft(jobStages(v.slice(4))); $('#jobTypeHint').textContent = 'Copied the stages and tasks from that job (not its progress, notes or photos).'; }
+    else { const t = (S.templates || []).find(x => x.id === v); if (!t) return; draft = stagesToDraft(t.stages); $('#jobTypeHint').textContent = (t.description ? t.description + ' ' : '') + `${t.stages.length} stages. Change anything below before you create the job.`; }
+    renderDraft();
+  }
+  $('#jobType').addEventListener('change', async (e) => {
+    const v = e.target.value, hasWork = draft.some(d => d.text.trim());
+    if (hasWork && S.lastType !== undefined) {
+      e.target.value = S.lastType;
+      if (!await msgBox({ title: 'Replace the stages?', text: 'The stages and tasks below will be replaced with the ones for the job type you picked.', ok: 'Replace', cancel: 'Cancel', danger: true })) return;
+      e.target.value = v;
+    }
+    S.lastType = v; pickType(v);
+  });
+  $('#stageList').addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.sname !== undefined) draft[+t.dataset.sname].name = t.value;
+    if (t.dataset.stasks !== undefined) draft[+t.dataset.stasks].text = t.value;
+  });
+  $('#stageList').addEventListener('click', (e) => {
+    const mv = e.target.closest('[data-smove]'), del = e.target.closest('[data-sdel]');
+    if (mv) { const [i, d] = mv.dataset.smove.split('|').map(Number); const j = i + d; [draft[i], draft[j]] = [draft[j], draft[i]]; renderDraft(); }
+    if (del) { draft.splice(+del.dataset.sdel, 1); renderDraft(); }
+  });
+  $('#stAdd').addEventListener('click', () => { draft.push({ name: 'Stage ' + (draft.length + 1), text: '' }); renderDraft(); const ins = document.querySelectorAll('[data-sname]'); ins[ins.length - 1]?.select(); });
+  $('#stImport').addEventListener('click', () => { S.importTarget = 'builder'; $('#importText').value = ''; $('#importFile').value = ''; $('#importDlg').showModal(); });
+  $('#saveType').addEventListener('change', (e) => { $('#saveTypeName').hidden = !e.target.checked; if (e.target.checked) $('#saveTypeName').focus(); });
+  $('#jobCancel').addEventListener('click', () => $('#jobDlg').close());
+  $('#jobForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('#jobName').value.trim(); if (!name) return;
+    const stages = draftToStages(), address = $('#jobAddr').value.trim(), type = $('#jobType').value;
+    const typeName = $('#jobType').selectedOptions[0]?.textContent || '';
+    if ($('#saveType').checked && !$('#saveTypeName').value.trim()) { toast('Give the new job type a name.'); $('#saveTypeName').focus(); return; }
+    const go = $('#jobGo'); go.disabled = true; go.textContent = 'Creating…';
+    try {
+      pleaseWait('Creating job');
+      const id = await createJob({ name, address, jobType: type.startsWith('job:') || type === 'blank' ? '' : type, typeName, stages });
+      const nt = stages.reduce((n, st) => n + st.tasks.length, 0);
+      let more = '';
+      if ($('#saveType').checked) {
+        try { await window.SiteLogBackend.api('templates', { method: 'POST', body: { name: $('#saveTypeName').value.trim(), stages } }); more = `\n\nThe job type "${$('#saveTypeName').value.trim()}" was saved for next time.`; }
+        catch (err) { more = '\n\nThe job type could not be saved: ' + (err.message || 'unknown problem.'); }
+      }
+      $('#jobDlg').close(); S.jobId = id; save('sitelog.job', id); render();
+      notice('Job created', `"${name}" was created with ${stages.length} stage${stages.length === 1 ? '' : 's'} and ${nt} task${nt === 1 ? '' : 's'}.` + more);
+    } catch (err) { problem("Couldn't create the job", err?.message || 'Check your connection and try again.'); }
+    finally { go.disabled = false; go.textContent = 'Create job'; }
+  });
+  async function createJob({ name, address, jobType, stages }) {
+    if (S.selfHosted) {
+      const B = window.SiteLogBackend, id = B.newId();
+      await B.api('jobs/new', { method: 'POST', body: { id, name, address, jobType, stages } });
+      await B.refresh?.(); return id;
+    }
+    const ref = S.db.collection('jobs').doc();
+    await ref.set({ name, address, jobType, createdAt: new Date().toISOString(), sort: S.jobs.length + 1 });
+    for (const [si, st] of stages.entries()) for (const [ti, t] of st.tasks.entries())
+      await S.db.collection('tasks').doc().set({ jobId: ref.id, stage: st.name, stageOrder: si + 1, order: ti + 1, title: t.title, detail: '', who: t.who, tip: '', notes: '', done: false, doneAt: null });
+    return ref.id;
+  }
+
+  // ---------- edit / delete job
+  $('#editJobBtn').addEventListener('click', () => {
+    const j = S.jobs.find(x => x.id === S.jobId); if (!j) return;
+    $('#ejName').value = j.name || ''; $('#ejAddr').value = j.address || '';
+    const nt = S.tasks.filter(t => t.jobId === j.id).length, np = S.photos.filter(p => p.jobId === j.id).length;
+    $('#ejDelInfo').textContent = `Deletes "${j.name}" with its ${nt} task${nt === 1 ? '' : 's'} and ${np} photo${np === 1 ? '' : 's'} / file${np === 1 ? '' : 's'}.`;
+    $('#editJobDlg').showModal();
+  });
+  $('#ejCancel').addEventListener('click', () => $('#editJobDlg').close());
+  $('#editJobForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const name = $('#ejName').value.trim(); if (!name) return;
+    try { await S.db.doc('jobs/' + S.jobId).update({ name, address: $('#ejAddr').value.trim() }); $('#editJobDlg').close(); notice('Job saved', `"${name}" was updated.`); }
+    catch (err) { problem("Couldn't save the job", 'Check your connection and try again.'); }
+  });
+  $('#ejDelete').addEventListener('click', async () => {
+    const id = S.jobId, j = S.jobs.find(x => x.id === id); if (!j) return;
+    if (!await askDelete('Delete this job?', $('#ejDelInfo').textContent + " This can't be undone.", 'Delete job')) return;
+    const btn = $('#ejDelete'); btn.disabled = true;
+    pleaseWait('Deleting job');
+    try {
+      if (S.selfHosted) { await S.db.doc('jobs/' + id).delete(); await window.SiteLogBackend.refresh?.(); }
+      else {
+        for (const p of S.photos.filter(x => x.jobId === id)) { await S.db.doc('photos/' + p.id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {}); }
+        for (const t of S.tasks.filter(x => x.jobId === id)) await S.db.doc('tasks/' + t.id).delete();
+        await S.db.doc('jobs/' + id).delete();
+      }
+      $('#editJobDlg').close(); S.jobId = null; S.openTask = null; save('sitelog.job', ''); render();
+      notice('Job deleted', `"${j.name}" and everything in it was deleted.`);
+    } catch (err) { problem("Couldn't delete the job", err?.message || 'Check your connection and try again.'); }
+    finally { btn.disabled = false; }
+  });
+
+  // ---------- account menu, password, team
+  const isAdmin = () => ['owner', 'admin'].includes(S.user?.role);
+  function renderAccount() {
+    const u = S.user; $('#acctWrap').hidden = !u; if (!u) return;
+    const initials = String(u.name || u.email || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    $('#acctBtn').textContent = initials; $('#acctBtn').title = 'Signed in as ' + (u.name || u.email) + '. Account and sign out';
+    $('#acctName').textContent = u.name || ''; $('#acctEmail').textContent = u.email || ''; $('#acctOrg').textContent = u.org_name || '';
+    $('#mTeam').hidden = !isAdmin();
+  }
+  function closeMenu() { $('#acctMenu').hidden = true; $('#acctBtn').setAttribute('aria-expanded', 'false'); }
+  $('#acctBtn').addEventListener('click', (e) => { e.stopPropagation(); const m = $('#acctMenu'); m.hidden = !m.hidden; $('#acctBtn').setAttribute('aria-expanded', String(!m.hidden)); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#acctWrap')) closeMenu(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  $('#mSignOut').addEventListener('click', async () => { try { await window.SiteLogBackend.logout(); } catch (e) {} location.reload(); });
+  $('#mPass').addEventListener('click', () => { closeMenu(); $('#passForm').reset(); $('#passDlg').showModal(); });
+  $('#pwCancel').addEventListener('click', () => $('#passDlg').close());
+  $('#passForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await window.SiteLogBackend.api('auth/password', { method: 'POST', body: { current: $('#pwCur').value, new: $('#pwNew').value } }); $('#passDlg').close(); notice('Password changed', 'Use your new password next time you sign in.'); }
+    catch (err) { problem("Couldn't change the password", err.message || 'Check your connection and try again.'); }
+  });
+  const ROLE = { owner: 'Owner', admin: 'Admin', member: 'Member' };
+  let teamUsers = [];
+  async function loadTeam() {
+    const B = window.SiteLogBackend;
+    try {
+      const [org, users] = await Promise.all([B.api('org'), B.api('users')]);
+      $('#orgName').value = org.name || ''; teamUsers = users; renderTeam();
+    } catch (err) { $('#userList').innerHTML = `<p class="hint">${esc(err.message || "Couldn't load the users.")}</p>`; }
+  }
+  function renderTeam() {
+    const me = S.user;
+    $('#userList').innerHTML = teamUsers.map(u => {
+      const self = u.id === me.id, lockedOwner = u.role === 'owner' && me.role !== 'owner';
+      return `<div class="urow" data-uid="${esc(u.id)}">
+        <div class="top2"><div class="nm"><b>${esc(u.name)}${self ? ' (you)' : ''}</b><small>${esc(u.email)}</small></div>
+          <span class="tag ${u.active ? '' : 'off'}">${u.active ? esc(ROLE[u.role] || u.role) : 'Turned off'}</span></div>
+        ${self || lockedOwner ? '' : `<div class="top2">
+          <select data-urole="${esc(u.id)}" aria-label="Role for ${esc(u.name)}">${Object.entries(ROLE).filter(([k]) => k !== 'owner' || me.role === 'owner').map(([k, v]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          <button type="button" class="btn" data-uactive="${esc(u.id)}">${u.active ? 'Turn off login' : 'Turn on login'}</button>
+          <button type="button" class="btn" data-upass="${esc(u.id)}">Reset password</button>
+          <button type="button" class="btn danger" data-udel="${esc(u.id)}">Delete user</button>
+        </div>`}</div>`;
+    }).join('');
+  }
+  async function teamCall(path, opts, okTitle, okText = '') {
+    try { await window.SiteLogBackend.api(path, opts); if (okTitle) notice(okTitle, okText); }
+    catch (err) { problem("That change wasn't saved", err.message || 'Check your connection and try again.'); }
+    await loadTeam();
+  }
+  $('#mTeam').addEventListener('click', () => { closeMenu(); $('#userList').innerHTML = '<p class="hint">Loading…</p>'; $('#teamDlg').showModal(); loadTeam(); });
+  $('#teamClose').addEventListener('click', () => $('#teamDlg').close());
+  $('#orgSave').addEventListener('click', () => teamCall('org', { method: 'PATCH', body: { name: $('#orgName').value } }, 'Company name saved', 'Your company name was updated.').then(() => { S.user.org_name = $('#orgName').value.trim(); renderAccount(); }));
+  $('#userList').addEventListener('change', (e) => { const id = e.target.dataset.urole; if (id) teamCall('users/' + id, { method: 'PATCH', body: { role: e.target.value } }, 'Role changed'); });
+  $('#userList').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.uactive) {
+      const u = teamUsers.find(x => x.id === b.dataset.uactive);
+      if (u.active && !await askDelete('Turn off this login?', `${u.name} won't be able to sign in until you turn the login back on. Their jobs and photos stay.`, 'Turn off login')) return;
+      teamCall('users/' + u.id, { method: 'PATCH', body: { active: !u.active } }, u.active ? 'Login turned off' : 'Login turned on', u.active ? `${u.name} can no longer sign in.` : `${u.name} can sign in again.`);
+    }
+    if (b.dataset.upass) {
+      const row = b.closest('.urow'); if (row.querySelector('.pwrow')) return;
+      row.insertAdjacentHTML('beforeend', `<div class="top2 pwrow"><input type="text" autocomplete="off" placeholder="New temporary password (10+ characters)" style="flex:1;min-width:180px"><button type="button" class="btn primary" data-upset="${esc(b.dataset.upass)}">Set password</button></div>`);
+      row.querySelector('.pwrow input').focus();
+    }
+    if (b.dataset.upset) { const v = b.closest('.pwrow').querySelector('input').value; teamCall('users/' + b.dataset.upset, { method: 'PATCH', body: { password: v } }, 'Password reset', 'Give them the new password. They can change it from their account menu.'); }
+    if (b.dataset.udel) {
+      const u = teamUsers.find(x => x.id === b.dataset.udel);
+      if (!await askDelete('Delete this user?', `${u.name} (${u.email}) will no longer be able to sign in. Their jobs, tasks and photos stay. This can't be undone.`, 'Delete user')) return;
+      teamCall('users/' + u.id, { method: 'DELETE' }, 'User deleted', `${u.name}'s login was deleted.`);
+    }
+  });
+  $('#nuAdd').addEventListener('click', async () => {
+    const body = { name: $('#nuName').value.trim(), email: $('#nuEmail').value.trim(), password: $('#nuPass').value, role: $('#nuRole').value };
+    try { await window.SiteLogBackend.api('users', { method: 'POST', body }); notice('User added', `${body.name} can now sign in with ${body.email} and the temporary password you gave them.`); ['#nuName', '#nuEmail', '#nuPass'].forEach(x => $(x).value = ''); $('#nuRole').value = 'member'; }
+    catch (err) { problem("Couldn't add that user", err.message || 'Check your connection and try again.'); }
+    loadTeam();
+  });
+
+  // ---------- message box buttons
+  $('#msgOk').addEventListener('click', () => msgClose(true));
+  $('#msgCancel').addEventListener('click', () => msgClose(false));
+  $('#msgDlg').addEventListener('cancel', (e) => { e.preventDefault(); if (!MSG.busy) msgClose(false); });
+
+  // ---------- events
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-vopen]')) { openExternal(S.photos.find(x => x.id === S.viewer)); return; }
+    if (e.target.closest('[data-vsave]')) { downloadFile(S.photos.find(x => x.id === S.viewer)); return; }
+    const nav = e.target.closest('[data-vnav]'); if (nav) { if (!nav.disabled) navViewer(Number(nav.dataset.vnav)); return; }
+    if (e.target.closest('.vstage')) return;
+    const el = e.target.closest('[data-toggle],[data-open],[data-act],[data-filter],[data-jump],[data-view],[data-delphoto],[data-deltask],[data-replace]');
+    if (!el) return;
+    if (el.dataset.toggle) { e.preventDefault(); toggle(el.dataset.toggle); return; }
+    if (el.dataset.open) { S.openTask = el.dataset.open; renderDrawer(); return; }
+    if (el.dataset.view) { S.viewer = el.dataset.view; renderViewer(); return; }
+    if (el.dataset.filter) { S.filter = el.dataset.filter; save('sitelog.filter', S.filter); render(); return; }
+    if (el.dataset.jump) { S.filter = 'all'; S.q = ''; S.open.add(el.dataset.jump); render(); const d = [...document.querySelectorAll('details.stage')].find(x => x.dataset.key === el.dataset.jump); d?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (el.dataset.delphoto) { deletePhoto(el.dataset.delphoto); return; }
+    if (el.dataset.deltask) { deleteTask(el.dataset.deltask); return; }
+    if (el.dataset.replace) { S.replaceId = el.dataset.replace; const r = $('#repIn'); r.accept = ACCEPT(); r.value = ''; r.click(); return; }
+    const a = el.dataset.act;
+    if (a === 'close' && (e.target === el || el.tagName === 'BUTTON')) { flushDrawer(); S.openTask = null; renderDrawer(); }
+    if (a === 'closeviewer' && (e.target === el || el.tagName === 'BUTTON')) { S.viewer = null; viewToken++; renderViewer(); }
+    if (a === 'import') { S.importTarget = null; $('#importText').value = ''; $('#importFile').value = ''; $('#importDlg').showModal(); }
+    if (a === 'newjob') openJobDlg();
+  });
+  document.addEventListener('keydown', (e) => { if (S.viewer && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { navViewer(e.key === 'ArrowLeft' ? -1 : 1); return; } if (e.key === 'Escape') { if (S.viewer) { S.viewer = null; viewToken++; renderViewer(); } else if (S.openTask) { flushDrawer(); S.openTask = null; renderDrawer(); } } });
+  document.addEventListener('toggle', (e) => { const d = e.target; if (d.matches?.('details.stage')) { d.open ? S.open.add(d.dataset.key) : S.open.delete(d.dataset.key); } }, true);
+  let qTimer; document.addEventListener('input', (e) => { if (e.target.id === 'search') { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; render(); }, 200); } });
+  document.addEventListener('submit', async (e) => {
+    const f = e.target.closest('form.addtask'); if (!f) return; e.preventDefault();
+    const v = f.t.value.trim(); if (!v) return; f.t.value = '';
+    try { await addTask(f.dataset.stage, v); } catch (err) { toast("Couldn't add that task."); }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'camIn' || t.id === 'upIn') { const files = [...(t.files || [])]; t.value = ''; if (files.length) uploadPhotos(files); }
+    if (t.dataset.cap) { const p = S.photos.find(x => x.id === t.dataset.cap); if (p && p.caption !== t.value) S.db.doc('photos/' + p.id).update({ caption: t.value }).then(() => toast('Caption saved')).catch(() => toast("Couldn't save the caption.")); }
+    if (S.openTask && t.id === 'fWho') saveField(S.openTask, 'who', t.value.trim());
+    if (S.openTask && t.id === 'fTitle') { const v = t.value.trim(); if (v) saveField(S.openTask, 'title', v); else { t.value = S.tasks.find(x => x.id === S.openTask)?.title || ''; toast('A task needs a name.'); } }
+    if (S.openTask && t.id === 'fDetail') saveField(S.openTask, 'detail', t.value.trim());
+    if (S.openTask && t.id === 'fStage') { if (t.value === '__new') { const n = $('#fNewStage'); n.hidden = false; n.focus(); } else { const [o, ...r] = t.value.split('|'); moveTaskToStage(S.openTask, r.join('|'), Number(o)); } }
+    if (S.openTask && t.id === 'fNewStage') { const v = t.value.trim(); if (v) { const max = Math.max(0, ...stagesOf(jobTasks()).map(s => s.order < 999 ? s.order : 0)); const ex = stagesOf(jobTasks()).find(s => s.name.toLowerCase() === v.toLowerCase()); moveTaskToStage(S.openTask, ex ? ex.name : v, ex ? ex.order : max + 1); } }
+    if (t.dataset.fname) { const p = S.photos.find(x => x.id === t.dataset.fname); const v = t.value.trim(); if (p && v && p.name !== v) S.db.doc('photos/' + p.id).update({ name: v }).then(() => toast('Name saved')).catch(() => toast("Couldn't save the name.")); }
+    if (t.dataset.move && t.value) { const target = S.tasks.find(x => x.id === t.value); if (target) S.db.doc('photos/' + t.dataset.move).update({ taskId: target.id, jobId: target.jobId }).then(() => toast('Moved to “' + target.title + '”')).catch(() => toast("Couldn't move that file.")); }
+    if (t.id === 'repIn' && t.files?.[0] && S.replaceId) { const f = t.files[0]; t.value = ''; replaceAttachment(S.replaceId, f); }
+    if (S.openTask && t.id === 'fNotes') saveField(S.openTask, 'notes', t.value);
+    if (S.openTask && t.id === 'fDate') { const v = t.value ? new Date(t.value + 'T12:00:00').toISOString() : null; taskRef(S.openTask).update(v ? { doneAt: v, done: true } : { doneAt: null }).catch(() => toast("Couldn't save the date.")); }
+  });
+  function flushDrawer() { const n = $('#fNotes'), w = $('#fWho'), ti = $('#fTitle'), de = $('#fDetail'); if (S.openTask && S.canWrite) { if (n) saveField(S.openTask, 'notes', n.value); if (w) saveField(S.openTask, 'who', w.value.trim()); if (ti && ti.value.trim()) saveField(S.openTask, 'title', ti.value.trim()); if (de) saveField(S.openTask, 'detail', de.value.trim()); } }
+  $('#job').addEventListener('change', (e) => { S.jobId = e.target.value; save('sitelog.job', S.jobId); S.openTask = null; render(); });
+  $('#newJobBtn').addEventListener('click', openJobDlg);
+  $('#importCancel').addEventListener('click', () => $('#importDlg').close());
+  $('#importFile').addEventListener('change', async (e) => { const f = e.target.files?.[0]; if (f) $('#importText').value = await f.text(); });
+  $('#importForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const items = parseImport($('#importText').value); $('#importDlg').close();
+    if (S.importTarget === 'builder') { S.importTarget = null; importIntoBuilder(items); return; }
+    try { await importTasks(items); } catch (err) { problem("Couldn't import those tasks", 'Check your connection and try again.'); }
+  });
+
+  document.addEventListener('dblclick', (e) => {
+    if (e.target.closest('video')) return;
+    const st = e.target.closest('.vstage'), v = e.target.closest('[data-view]');
+    const p = st ? S.photos.find(x => x.id === S.viewer) : v ? S.photos.find(x => x.id === v.dataset.view) : null;
+    if (!p) return; e.preventDefault(); window.getSelection?.()?.removeAllRanges?.(); openExternal(p);
+  });
+  // ---------- connect
+  function status(m) { const s = $('#status'); if (s) s.textContent = m; }
+  function subscribe(db) {
+    const slow = setTimeout(() => status("Still waiting for your saved data. Check your connection; it will load when it can."), 10000);
+    const onErr = () => { clearTimeout(slow); if (!S.loaded.jobs || !S.loaded.tasks) status("Couldn't load your saved data right now. Try reopening the page."); };
+    const done = (k) => (snap) => { if (!snap.metadata.fromCache) clearTimeout(slow); S.loaded[k] = true; };
+    db.collection('jobs').onSnapshot(s => { done('jobs')(s); S.jobs = s.docs.map(d => ({ id: d.id, ...d.data() })); keepDrawer(() => render()); }, onErr);
+    db.collection('tasks').onSnapshot(s => { done('tasks')(s); S.tasks = s.docs.map(d => ({ id: d.id, ...d.data() })); keepDrawer(() => render()); }, onErr);
+    db.collection('photos').onSnapshot(s => { done('photos')(s); S.photos = s.docs.map(d => ({ id: d.id, ...d.data() })); keepDrawer(() => render()); }, onErr);
+  }
+  // Self-hosted: sign in against this server's API.
+  function showLogin(needsSetup, msg) {
+    S.db = null; S.user = null; $('#pAddr').textContent = 'Signed out'; renderAccount(); $('#editJobBtn').hidden = true;
+    document.querySelectorAll('.drawer,.viewer').forEach(e => e.remove());
+    const main = $('#main');
+    if (needsSetup) { main.innerHTML = `<div class="panel empty"><h2>Almost ready</h2><p>Site Log isn't set up on this server yet.</p><a class="btn primary" href="setup.php">Run setup</a></div>`; return; }
+    main.innerHTML = `<form class="panel login" id="loginForm"><h2>Sign in</h2>
+      ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
+      <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" type="submit">Sign in</button></form>`;
+    $('#lEmail').focus();
+    $('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Signing in…';
+      try { const r = await window.SiteLogBackend.login($('#lEmail').value, $('#lPass').value); signedIn(r.user); }
+      catch (err) { showLogin(false, err.message || "Couldn't sign in."); }
+    });
+  }
+  let subscribed = false;
+  function signedIn(user) {
+    const B = window.SiteLogBackend;
+    S.user = user; S.db = B.db; S.assets = B.assets; S.downloads = B.downloads; S.canWrite = true;
+    renderAccount();
+    $('#main').innerHTML = '<div class="notice" id="status">Loading your jobs…</div>';
+    render();
+    if (!subscribed) { subscribed = true; subscribe(B.db); }
+  }
+  async function startSelfHosted() {
+    const B = window.SiteLogBackend; S.selfHosted = true;
+    window.addEventListener('sitelog:signedout', () => { if (S.db) showLogin(false, 'You were signed out. Sign in again.'); });
+    try { const me = await B.me(); if (!me || !me.user) throw Object.assign(new Error('The server check did not return a user.'), { code: 'not_api', status: 200 }); signedIn(me.user); }
+    catch (e) {
+      if (e.status === 401) showLogin(!!e.data?.needsSetup);
+      else {
+        $('#pAddr').textContent = 'Not connected';
+        const detail = e.code === 'offline' ? 'No connection to the server.' : e.code === 'not_api' ? e.message : `The server reported an error (HTTP ${e.status || '?'}): ${e.message || e.code || 'unknown'}`;
+        $('#main').innerHTML = `<div class="notice" id="status"><b>Can't reach the Site Log server.</b><br>${esc(detail)}<br><br>To check the server, open <a href="api/?r=auth/me" target="_blank" rel="noopener">this server check</a> or <a href="setup.php">setup</a>.</div>`;
+        console.error('[sitelog] start failed', e, e.body);
+      }
+    }
+  }
+  async function start() {
+    if (window.SiteLogBackend) return startSelfHosted();
+    const db = await window.claude?.use?.('db');
+    if (!db) { status('Open this log from your claude.ai account to see your jobs. Your tasks and photos are saved there.'); $('#pAddr').textContent = 'Not connected'; return; }
+    S.db = db;
+    S.assets = await window.claude.use('assets').catch(() => null);
+    S.downloads = await window.claude.use('downloads').catch(() => null); if (S.viewer) renderViewer();
+    const user = await window.claude.use('user').catch(() => null);
+    if (user?.can) { try { const c = await user.can('data.write'); if (c === false) S.canWrite = false; } catch (e) {} }
+    render();
+    subscribe(db);
+  }
+  // Re-render without wiping text the person is typing in the drawer
+  function keepDrawer(fn) {
+    const a = document.activeElement, id = a?.id, cap = a?.dataset?.cap, val = a && 'value' in a ? a.value : null, sel = a?.selectionStart;
+    const scroll = $('.dbody')?.scrollTop;
+    fn();
+    if (scroll != null && $('.dbody')) $('.dbody').scrollTop = scroll;
+    const fnm = a?.dataset?.fname;
+    const el = id ? document.getElementById(id) : cap ? document.querySelector(`[data-cap="${CSS.escape(cap)}"]`) : fnm ? document.querySelector(`[data-fname="${CSS.escape(fnm)}"]`) : null;
+    if (el && val != null && (['fNotes', 'fWho', 'fTitle', 'fDetail', 'fNewStage'].includes(id) || cap || fnm)) { el.value = val; el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
