@@ -17,6 +17,10 @@ DirectoryIndex index.html index.php
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "same-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
+  # Make browsers check for a newer copy of the app's pages and scripts after every update
+  <FilesMatch "\.(html|js|css|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
 </IfModule>
 # Upload size limits are set in hPanel > PHP Configuration (and .user.ini), not here:
 # php_value lines in .htaccess can cause "500" errors on some hosts.

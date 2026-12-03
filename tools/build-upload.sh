@@ -17,5 +17,6 @@ cp -R "$ROOT/app" "$ROOT/public" "$ROOT/task-lists" "$OUT/"
 find "$OUT" -name '.DS_Store' -delete
 VERSION="$(sed -n "s/^const SITELOG_VERSION = '\(.*\)';/\1/p" "$ROOT/app/bootstrap.php")"
 COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+sed -i "s#js/api.js?v=[^\"]*#js/api.js?v=$VERSION#" "$OUT/public/index.html"
 sed -e "s/{{VERSION}}/$VERSION/" -e "s/{{COMMIT}}/$COMMIT/" -e "s/{{DATE}}/$(date +%Y-%m-%d)/" "$ROOT/tools/HOW-TO-UPLOAD.txt" > "$(dirname "$OUT")/HOW TO UPLOAD.txt"
 echo "Built $OUT (version $VERSION, $COMMIT): $(find "$OUT" -type f | wc -l) files"

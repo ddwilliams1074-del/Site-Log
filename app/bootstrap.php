@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Shared start-up for every PHP entry point (api/index.php, setup.php).
 
-const SITELOG_VERSION = '2.2.0';
+const SITELOG_VERSION = '2.2.1';
 define('SITELOG_ROOT', dirname(__DIR__));
 
 $configFile = SITELOG_ROOT . '/config.php';

@@ -354,7 +354,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
 <input id="upIn" type="file" multiple hidden>
 <input id="repIn" type="file" hidden>
 
-<script src="js/api.js"></script>
+<script src="js/api.js?v=2.2.1"></script>
 <script>
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -855,7 +855,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     if (S.selfHosted) {
       const B = window.SiteLogBackend, id = B.newId();
       await B.api('jobs/new', { method: 'POST', body: { id, name, address, jobType, stages } });
-      await B.refresh(); return id;
+      await B.refresh?.(); return id;
     }
     const ref = S.db.collection('jobs').doc();
     await ref.set({ name, address, jobType, createdAt: new Date().toISOString(), sort: S.jobs.length + 1 });
@@ -884,7 +884,7 @@ dialog.wide form{max-height:calc(100dvh - 48px);overflow:auto}
     const btn = $('#ejDelete'); btn.disabled = true;
     pleaseWait('Deleting job');
     try {
-      if (S.selfHosted) { await S.db.doc('jobs/' + id).delete(); await window.SiteLogBackend.refresh(); }
+      if (S.selfHosted) { await S.db.doc('jobs/' + id).delete(); await window.SiteLogBackend.refresh?.(); }
       else {
         for (const p of S.photos.filter(x => x.jobId === id)) { await S.db.doc('photos/' + p.id).delete(); if (p.assetId) S.assets?.delete(p.assetId).catch(() => {}); }
         for (const t of S.tasks.filter(x => x.jobId === id)) await S.db.doc('tasks/' + t.id).delete();
